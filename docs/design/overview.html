@@ -1,0 +1,806 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Overview — AirportSim</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-teal': '#0EA5A4',
+        'warning-amber': '#F59E0B',
+        'danger-red': '#DC2626',
+        'success-green': '#16A34A',
+        'sidebar-navy': '#0F172A',
+        'on-sidebar-navy': '#F8FAFC',
+        'sidebar-navy-hover': '#1E293B',
+        'sidebar-navy-muted': '#94A3B8',
+        'light-primary': '#1E3A8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#05297A',
+        'light-secondary': '#006A69',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#00504F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#472A00',
+        'light-success': '#006E2D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#002109',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-elevation {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Left Dark-Navy Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-sidebar-navy text-on-sidebar-navy flex flex-col justify-between border-r border-sidebar-navy-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center gap-3 border-b border-sidebar-navy-hover">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-sidebar-navy text-headline-md" aria-hidden="true">flight_takeoff</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-sidebar-navy" data-design-text-token="title-md">AirportSim</span>
+            <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal DES v2.4</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (8 items) -->
+        <nav aria-label="Primary navigation" class="p-3 flex flex-col gap-1">
+          <a href="#overview" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#data-inputs" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Data &amp; Inputs</span>
+          </a>
+          <a href="#model-diagram" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Model Diagram</span>
+          </a>
+          <a href="#run-simulation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg">Run Simulation</span>
+          </a>
+          <a href="#validation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-lg">Validation</span>
+          </a>
+          <a href="#scenario-comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Scenario Comparison</span>
+          </a>
+          <a href="#recommendation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg">Recommendation</span>
+          </a>
+          <a href="#help-about" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+            <span data-design-text-token="label-lg">Help / About</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Study Context -->
+      <div class="p-4 m-3 rounded-md bg-sidebar-navy-hover flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Operating Window</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">04:00–24:00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Replications</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">n = 30</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal Scope</span>
+          <span class="font-label text-label-sm text-on-sidebar-navy" data-design-text-token="label-sm">Outbound</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Bar -->
+      <header class="h-16 sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Overview</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">
+            Outbound Terminal • 04:00–24:00
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- COMPONENT: select-native -->
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="inline-flex items-center gap-2.5">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Scenario</span>
+            <select id="scenario-selector" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-1.5 pl-3 pr-9 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="baseline" selected data-design-text-token="body-md">Baseline (20 counters / 6 lanes)</option>
+              <option value="plus-two-lanes" data-design-text-token="body-md">What-if A: +2 Security Lanes (20 / 8)</option>
+              <option value="balanced" data-design-text-token="body-md">What-if B: Balanced Staffing (24 / 7)</option>
+            </select>
+          </label>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="run-simulation-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Run simulation</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 12-Column Grid Content -->
+      <main class="p-6 grid grid-cols-12 gap-6">
+
+        <!-- Row 1: Simulation Run Context Strip (12 cols) -->
+        <section aria-label="Simulation run parameters" class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant px-6 py-4 card-elevation flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-6">
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">flight</span>
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">320</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">outbound flights</span>
+              </div>
+            </div>
+            <div class="w-px h-5 bg-light-outline-variant" aria-hidden="true"></div>
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-light-secondary text-title-md" aria-hidden="true">groups</span>
+              <div class="flex items-baseline gap-1.5">
+                <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">~45,000</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">passengers</span>
+              </div>
+            </div>
+            <div class="w-px h-5 bg-light-outline-variant" aria-hidden="true"></div>
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-light-primary text-title-md" aria-hidden="true">luggage</span>
+              <div class="flex items-baseline gap-1.5">
+                <span id="ctx-counters" class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">20</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">check-in counters</span>
+              </div>
+            </div>
+            <div class="w-px h-5 bg-light-outline-variant" aria-hidden="true"></div>
+            <div class="flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-light-secondary text-title-md" aria-hidden="true">security</span>
+              <div class="flex items-baseline gap-1.5">
+                <span id="ctx-lanes" class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">6</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">security lanes</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- COMPONENT: badge-numeric -->
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm tabular-nums">
+              <span data-design-text-token="mono-sm">30 replications • 95% CI</span>
+            </span>
+            <span id="sim-status-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">
+              <span class="w-1.5 h-1.5 rounded-full bg-success-green" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Converged</span>
+            </span>
+          </div>
+        </section>
+
+        <!-- Row 2: Five Primary KPI Cards (5 equal columns inside 12-col grid) -->
+        <div class="col-span-12 grid grid-cols-5 gap-4">
+          <!-- KPI 1: Average Check-in Wait -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 card-elevation flex flex-col justify-between gap-2.5">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Avg check-in wait</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span id="kpi-checkin-wait" class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">6.4 min</span>
+              <span id="kpi-checkin-ci" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">95% CI: 6.1–6.7 min</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-success-green" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">SLA OK</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- KPI 2: Average Security Wait -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 card-elevation flex flex-col justify-between gap-2.5">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Avg security wait</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span id="kpi-security-wait" class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">8.9 min</span>
+              <span id="kpi-security-ci" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">95% CI: 8.4–9.4 min</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span id="kpi-security-badge" data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning-amber" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Near SLA</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- KPI 3: Maximum System Time -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 card-elevation flex flex-col justify-between gap-2.5">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Max system time</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span id="kpi-max-system" class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">52 min</span>
+              <span id="kpi-system-ci" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">95% CI: 49.5–54.5 min</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-danger-red" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Tail risk</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- KPI 4: Check-in Counter Utilization -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 card-elevation flex flex-col justify-between gap-2.5">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Check-in utilization</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span id="kpi-counter-util" class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">78%</span>
+              <span id="kpi-counter-ci" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">95% CI: 76.2–79.8%</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-success-green" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Balanced</span>
+              </span>
+            </div>
+          </article>
+
+          <!-- KPI 5: Security Lane Utilization -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-4 card-elevation flex flex-col justify-between gap-2.5">
+            <header class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Security utilization</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <span id="kpi-lane-util" class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">84%</span>
+              <span id="kpi-lane-ci" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">95% CI: 81.8–86.2%</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning-amber" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Bottleneck</span>
+              </span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Row 3: Passenger Arrivals per 15 Minutes (6 cols) + Queue Length Over Time (6 cols) -->
+        <section data-component-id="card-arrivals-chart" data-component-type="card" data-component-variant="elevated" class="col-span-6 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Passenger arrivals per 15 minutes</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Terminal inflow (pax / 15 min) with flight departure markers</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-1 rounded-full bg-light-primary" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Arrivals (pax / 15 min)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rotate-45 bg-accent-teal inline-block" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Flight departure bank</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 540 220" class="w-full h-auto" role="img" aria-label="Passenger arrivals per 15 minutes from 04:00 to 24:00 with flight departure markers">
+              <!-- Y-axis gridlines & labels -->
+              <g font-family="Inter, sans-serif" font-size="10" fill="#64748B">
+                <line x1="50" y1="22" x2="520" y2="22" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="42" y="26" text-anchor="end">1,200</text>
+                <line x1="50" y1="60" x2="520" y2="60" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="42" y="64" text-anchor="end">900</text>
+                <line x1="50" y1="98" x2="520" y2="98" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="42" y="102" text-anchor="end">600</text>
+                <line x1="50" y1="136" x2="520" y2="136" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="42" y="140" text-anchor="end">300</text>
+                <line x1="50" y1="175" x2="520" y2="175" stroke="#CBD5E1" stroke-width="1"></line>
+                <text x="42" y="179" text-anchor="end">0</text>
+                <text x="12" y="100" text-anchor="middle" transform="rotate(-90 12 100)" font-size="10" fill="#475569">pax / 15 min</text>
+              </g>
+
+              <!-- Flight Departure Markers (vertical dashed lines + diamond markers) -->
+              <g stroke="#0EA5A4" stroke-width="1" stroke-dasharray="3,3" opacity="0.65">
+                <line x1="108" y1="22" x2="108" y2="175"></line>
+                <line x1="154" y1="22" x2="154" y2="175"></line>
+                <line x1="224" y1="22" x2="224" y2="175"></line>
+                <line x1="294" y1="22" x2="294" y2="175"></line>
+                <line x1="364" y1="22" x2="364" y2="175"></line>
+                <line x1="422" y1="22" x2="422" y2="175"></line>
+                <line x1="468" y1="22" x2="468" y2="175"></line>
+              </g>
+              <g fill="#0EA5A4">
+                <polygon points="108,16 113,22 108,28 103,22"></polygon>
+                <polygon points="154,16 159,22 154,28 149,22"></polygon>
+                <polygon points="224,16 229,22 224,28 219,22"></polygon>
+                <polygon points="294,16 299,22 294,28 289,22"></polygon>
+                <polygon points="364,16 369,22 364,28 359,22"></polygon>
+                <polygon points="422,16 427,22 422,28 417,22"></polygon>
+                <polygon points="468,16 473,22 468,28 463,22"></polygon>
+              </g>
+
+              <!-- Arrivals Area & Line (#1E3A8A) -->
+              <path d="M 50 162 L 74 148 L 98 92 L 122 44 L 146 62 L 170 84 L 194 98 L 218 112 L 242 96 L 266 78 L 290 92 L 314 108 L 338 96 L 362 76 L 386 58 L 410 72 L 434 104 L 458 134 L 482 152 L 520 168 L 520 175 L 50 175 Z" fill="#1E3A8A" fill-opacity="0.08"></path>
+              <polyline fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="50,162 74,148 98,92 122,44 146,62 170,84 194,98 218,112 242,96 266,78 290,92 314,108 338,96 362,76 386,58 410,72 434,104 458,134 482,152 520,168"></polyline>
+
+              <!-- X-axis hour labels -->
+              <g font-family="Inter, sans-serif" font-size="10" fill="#64748B" text-anchor="middle">
+                <text x="50" y="198">04:00</text>
+                <text x="144" y="198">08:00</text>
+                <text x="238" y="198">12:00</text>
+                <text x="332" y="198">16:00</text>
+                <text x="426" y="198">20:00</text>
+                <text x="512" y="198">24:00</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <section data-component-id="card-queue-chart" data-component-type="card" data-component-variant="elevated" class="col-span-6 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Queue length over time</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Average passengers waiting in queue (04:00–24:00)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-1 rounded-full bg-light-primary" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Check-in queue (pax)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-1 rounded-full bg-accent-teal" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Security queue (pax)</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 540 220" class="w-full h-auto" role="img" aria-label="Queue length over time in passengers for check-in and security from 04:00 to 24:00">
+              <!-- Y-axis gridlines & labels -->
+              <g font-family="Inter, sans-serif" font-size="10" fill="#64748B">
+                <line x1="46" y1="22" x2="520" y2="22" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="38" y="26" text-anchor="end">100</text>
+                <line x1="46" y1="60" x2="520" y2="60" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="38" y="64" text-anchor="end">75</text>
+                <line x1="46" y1="98" x2="520" y2="98" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="38" y="102" text-anchor="end">50</text>
+                <line x1="46" y1="136" x2="520" y2="136" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="38" y="140" text-anchor="end">25</text>
+                <line x1="46" y1="175" x2="520" y2="175" stroke="#CBD5E1" stroke-width="1"></line>
+                <text x="38" y="179" text-anchor="end">0</text>
+                <text x="12" y="100" text-anchor="middle" transform="rotate(-90 12 100)" font-size="10" fill="#475569">Queue (pax)</text>
+              </g>
+
+              <!-- Security Queue Area & Line (#0EA5A4) -->
+              <path d="M 46 168 L 93 140 L 140 54 L 187 78 L 234 118 L 281 102 L 328 110 L 375 88 L 422 72 L 469 124 L 520 164 L 520 175 L 46 175 Z" fill="#0EA5A4" fill-opacity="0.10"></path>
+              <polyline fill="none" stroke="#0EA5A4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="46,168 93,140 140,54 187,78 234,118 281,102 328,110 375,88 422,72 469,124 520,164"></polyline>
+
+              <!-- Check-in Queue Line (#1E3A8A) -->
+              <polyline fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="46,170 93,150 140,104 187,120 234,140 281,132 328,136 375,122 422,112 469,146 520,168"></polyline>
+
+              <!-- X-axis hour labels -->
+              <g font-family="Inter, sans-serif" font-size="10" fill="#64748B" text-anchor="middle">
+                <text x="46" y="198">04:00</text>
+                <text x="140" y="198">08:00</text>
+                <text x="234" y="198">12:00</text>
+                <text x="328" y="198">16:00</text>
+                <text x="422" y="198">20:00</text>
+                <text x="512" y="198">24:00</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Row 4: Wait Time Profile Chart (8 cols) + Resource Utilization Breakdown (4 cols) -->
+        <section data-component-id="card-chart-wide" data-component-type="card" data-component-variant="elevated" class="col-span-8 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Average passenger wait time by hour (min)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mean across 30 replications (04:00–24:00 operating day)</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-1 rounded-full bg-light-primary" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Check-in (min)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-1 rounded-full bg-accent-teal" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Security (min)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-0.5 border-t-2 border-dashed border-warning-amber" aria-hidden="true"></span>
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">10 min SLA</span>
+              </div>
+            </div>
+          </header>
+
+          <!-- Clean Inline SVG Line Chart -->
+          <div class="w-full">
+            <svg viewBox="0 0 720 250" class="w-full h-auto" role="img" aria-label="Hourly average wait time in minutes from 04:00 to 24:00">
+              <!-- Y-axis gridlines & labels -->
+              <g class="text-light-outline" font-family="Inter, sans-serif" font-size="11" fill="#64748B">
+                <line x1="48" y1="20" x2="700" y2="20" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="40" y="24" text-anchor="end">20</text>
+
+                <line x1="48" y1="65" x2="700" y2="65" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="40" y="69" text-anchor="end">15</text>
+
+                <line x1="48" y1="110" x2="700" y2="110" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="5,4"></line>
+                <text x="40" y="114" text-anchor="end" fill="#855300" font-weight="600">10</text>
+
+                <line x1="48" y1="155" x2="700" y2="155" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="40" y="159" text-anchor="end">5</text>
+
+                <line x1="48" y1="200" x2="700" y2="200" stroke="#CBD5E1" stroke-width="1"></line>
+                <text x="40" y="204" text-anchor="end">0</text>
+
+                <text x="14" y="115" text-anchor="middle" transform="rotate(-90 14 115)" font-size="11" fill="#475569">Wait (min)</text>
+              </g>
+
+              <!-- Security Screening Area & Line (#0EA5A4) -->
+              <path d="M 48 182 L 113 146 L 178 72 L 243 92 L 308 134 L 373 116 L 438 124 L 503 102 L 568 86 L 633 136 L 700 178 L 700 200 L 48 200 Z" fill="#0EA5A4" fill-opacity="0.10"></path>
+              <polyline fill="none" stroke="#0EA5A4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="48,182 113,146 178,72 243,92 308,134 373,116 438,124 503,102 568,86 633,136 700,178"></polyline>
+
+              <!-- Check-in Counter Line (#1E3A8A) -->
+              <polyline fill="none" stroke="#1E3A8A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="48,186 113,160 178,108 243,122 308,150 373,140 438,144 503,126 568,118 633,154 700,184"></polyline>
+
+              <!-- Peak Callout Marker on Security 08:00 (14.2 min) -->
+              <circle cx="178" cy="72" r="4.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"></circle>
+              <rect x="142" y="42" width="74" height="22" rx="4" fill="#FEE2E2"></rect>
+              <text x="179" y="57" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#93000B">14.2 min</text>
+
+              <!-- X-axis hour labels -->
+              <g font-family="Inter, sans-serif" font-size="11" fill="#64748B" text-anchor="middle">
+                <text x="48" y="224">04:00</text>
+                <text x="113" y="224">06:00</text>
+                <text x="178" y="224">08:00</text>
+                <text x="243" y="224">10:00</text>
+                <text x="308" y="224">12:00</text>
+                <text x="373" y="224">14:00</text>
+                <text x="438" y="224">16:00</text>
+                <text x="503" y="224">18:00</text>
+                <text x="568" y="224">20:00</text>
+                <text x="633" y="224">22:00</text>
+                <text x="696" y="224">24:00</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Resource Utilization & Bottleneck Card (4 cols) -->
+        <section data-component-id="card-utilization-panel" data-component-type="card" data-component-variant="elevated" class="col-span-4 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col justify-between gap-5">
+          <div class="flex flex-col gap-5">
+            <header>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Resource utilization (%)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Daily average server busy time</p>
+            </header>
+
+            <div class="flex flex-col gap-4">
+              <!-- Check-in Counters -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Check-in counters (20)</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">78%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary" style="width: 78%;"></div>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Balanced capacity • 6.4 min avg wait</span>
+              </div>
+
+              <!-- Security Screening Lanes -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Security lanes (6)</span>
+                  <span class="font-mono text-mono-sm text-light-warning tabular-nums" data-design-text-token="mono-sm">84%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-warning-amber" style="width: 84%;"></div>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Primary bottleneck • 8.9 min avg wait</span>
+              </div>
+
+              <!-- Boarding Gates -->
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Boarding gates (28)</span>
+                  <span class="font-mono text-mono-sm text-light-secondary tabular-nums" data-design-text-token="mono-sm">62%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-light-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-accent-teal" style="width: 62%;"></div>
+                </div>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Healthy buffer • 0 missed departures</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actionable Insight Callout -->
+          <div class="p-3.5 rounded bg-light-warning-container flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-light-on-warning-container text-title-md shrink-0" aria-hidden="true">info</span>
+            <p class="font-body text-body-sm text-light-on-warning-container" data-design-text-token="body-sm">
+              Security utilization above 80% triggers nonlinear queue spikes during 07:00–09:00. Test +2 lanes in Scenario Comparison.
+            </p>
+          </div>
+        </section>
+
+        <!-- Row 5: Terminal Stage Flow Table (7 cols) + Hourly Flight Departures (5 cols) -->
+        <section data-component-id="card-stage-table" data-component-type="card" data-component-variant="elevated" class="col-span-7 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex items-center justify-between gap-4">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Outbound passenger stage performance</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">End-to-end discrete-event metrics across 45,120 simulated passengers</p>
+            </div>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant">
+                  <th class="py-2.5 pr-3 font-label text-label-md" data-design-text-token="label-md">Stage</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Servers</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Wait (min)</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Queue (pax)</th>
+                  <th class="py-2.5 pl-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Utilization</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="py-3 pr-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-2 h-2 rounded-full bg-light-primary shrink-0" aria-hidden="true"></span>
+                      <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">1. Check-in</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">20</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">6.4 min</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">18.2 pax</td>
+                  <td class="py-3 pl-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">78%</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-2 h-2 rounded-full bg-warning-amber shrink-0" aria-hidden="true"></span>
+                      <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">2. Security</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">6</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-warning tabular-nums" data-design-text-token="mono-sm">8.9 min</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">26.4 pax</td>
+                  <td class="py-3 pl-2.5 text-right font-mono text-mono-sm text-light-warning tabular-nums" data-design-text-token="mono-sm">84%</td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-2 h-2 rounded-full bg-accent-teal shrink-0" aria-hidden="true"></span>
+                      <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">3. Boarding</span>
+                    </div>
+                  </td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">28</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">2.1 min</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">4.8 pax</td>
+                  <td class="py-3 pl-2.5 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">62%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Hourly Flight & Demand Waves Card (5 cols) -->
+        <section data-component-id="card-flight-schedule" data-component-type="card" data-component-variant="elevated" class="col-span-5 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col justify-between gap-4">
+          <header class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Hourly flight schedule (flights/hr)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">320 departures • Morning, midday &amp; evening banks</p>
+            </div>
+          </header>
+
+          <!-- Clean Inline SVG Bar Chart -->
+          <div class="w-full">
+            <svg viewBox="0 0 440 185" class="w-full h-auto" role="img" aria-label="Hourly outbound flight departures from 04:00 to 24:00">
+              <g font-family="Inter, sans-serif" font-size="10" fill="#64748B">
+                <line x1="36" y1="20" x2="426" y2="20" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="30" y="24" text-anchor="end">30</text>
+                <line x1="36" y1="63" x2="426" y2="63" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="30" y="67" text-anchor="end">20</text>
+                <line x1="36" y1="106" x2="426" y2="106" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="30" y="110" text-anchor="end">10</text>
+                <line x1="36" y1="150" x2="426" y2="150" stroke="#CBD5E1" stroke-width="1"></line>
+                <text x="30" y="154" text-anchor="end">0</text>
+              </g>
+
+              <!-- 10 two-hour blocks across 04:00-24:00 -->
+              <g fill="#1E3A8A">
+                <rect x="44" y="124" width="26" height="26" rx="3" fill-opacity="0.55"></rect>
+                <rect x="82" y="55" width="26" height="95" rx="3" fill-opacity="0.85"></rect>
+                <rect x="120" y="28" width="26" height="122" rx="3"></rect>
+                <rect x="158" y="68" width="26" height="82" rx="3" fill-opacity="0.80"></rect>
+                <rect x="196" y="88" width="26" height="62" rx="3" fill-opacity="0.70"></rect>
+                <rect x="234" y="58" width="26" height="92" rx="3" fill-opacity="0.85"></rect>
+                <rect x="272" y="76" width="26" height="74" rx="3" fill-opacity="0.75"></rect>
+                <rect x="310" y="42" width="26" height="108" rx="3"></rect>
+                <rect x="348" y="82" width="26" height="68" rx="3" fill-opacity="0.70"></rect>
+                <rect x="386" y="128" width="26" height="22" rx="3" fill-opacity="0.50"></rect>
+              </g>
+
+              <g font-family="Inter, sans-serif" font-size="10" fill="#64748B" text-anchor="middle">
+                <text x="57" y="168">04:00</text>
+                <text x="133" y="168">08:00</text>
+                <text x="209" y="168">12:00</text>
+                <text x="285" y="168">16:00</text>
+                <text x="361" y="168">20:00</text>
+                <text x="412" y="168">24:00</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var selector = document.getElementById('scenario-selector');
+      var runBtn = document.getElementById('run-simulation-btn');
+      var scenarios = {
+        'baseline': {
+          counters: '20', lanes: '6',
+          checkinWait: '6.4 min', checkinCi: '95% CI: 6.1–6.7 min',
+          securityWait: '8.9 min', securityCi: '95% CI: 8.4–9.4 min',
+          maxSystem: '52 min', systemCi: '95% CI: 49.5–54.5 min',
+          counterUtil: '78%', counterCi: '95% CI: 76.2–79.8%',
+          laneUtil: '84%', laneCi: '95% CI: 81.8–86.2%'
+        },
+        'plus-two-lanes': {
+          counters: '20', lanes: '8',
+          checkinWait: '6.4 min', checkinCi: '95% CI: 6.1–6.7 min',
+          securityWait: '4.1 min', securityCi: '95% CI: 3.8–4.4 min',
+          maxSystem: '38 min', systemCi: '95% CI: 36.2–39.8 min',
+          counterUtil: '78%', counterCi: '95% CI: 76.2–79.8%',
+          laneUtil: '63%', laneCi: '95% CI: 61.4–64.6%'
+        },
+        'balanced': {
+          counters: '24', lanes: '7',
+          checkinWait: '4.3 min', checkinCi: '95% CI: 4.0–4.6 min',
+          securityWait: '5.8 min', securityCi: '95% CI: 5.4–6.2 min',
+          maxSystem: '41 min', systemCi: '95% CI: 39.1–42.9 min',
+          counterUtil: '65%', counterCi: '95% CI: 63.5–66.5%',
+          laneUtil: '72%', laneCi: '95% CI: 70.1–73.9%'
+        }
+      };
+
+      function applyScenario(key) {
+        var data = scenarios[key] || scenarios['baseline'];
+        document.getElementById('ctx-counters').textContent = data.counters;
+        document.getElementById('ctx-lanes').textContent = data.lanes;
+        document.getElementById('kpi-checkin-wait').textContent = data.checkinWait;
+        document.getElementById('kpi-checkin-ci').textContent = data.checkinCi;
+        document.getElementById('kpi-security-wait').textContent = data.securityWait;
+        document.getElementById('kpi-security-ci').textContent = data.securityCi;
+        document.getElementById('kpi-max-system').textContent = data.maxSystem;
+        document.getElementById('kpi-system-ci').textContent = data.systemCi;
+        document.getElementById('kpi-counter-util').textContent = data.counterUtil;
+        document.getElementById('kpi-counter-ci').textContent = data.counterCi;
+        document.getElementById('kpi-lane-util').textContent = data.laneUtil;
+        document.getElementById('kpi-lane-ci').textContent = data.laneCi;
+      }
+
+      if (selector) {
+        selector.addEventListener('change', function (e) {
+          applyScenario(e.target.value);
+        });
+      }
+      if (runBtn) {
+        runBtn.addEventListener('click', function () {
+          applyScenario(selector ? selector.value : 'baseline');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recommendation — AirportSim</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-teal': '#0EA5A4',
+        'warning-amber': '#F59E0B',
+        'danger-red': '#DC2626',
+        'success-green': '#16A34A',
+        'sidebar-navy': '#0F172A',
+        'on-sidebar-navy': '#F8FAFC',
+        'sidebar-navy-hover': '#1E293B',
+        'sidebar-navy-muted': '#94A3B8',
+        'light-primary': '#1E3A8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#05297A',
+        'light-secondary': '#006A69',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#00504F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#472A00',
+        'light-success': '#006E2D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#002109',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-elevation {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Left Dark-Navy Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-sidebar-navy text-on-sidebar-navy flex flex-col justify-between border-r border-sidebar-navy-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center gap-3 border-b border-sidebar-navy-hover">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-sidebar-navy text-headline-md" aria-hidden="true">flight_takeoff</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-sidebar-navy" data-design-text-token="title-md">AirportSim</span>
+            <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal DES v2.4</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (8 items) -->
+        <nav aria-label="Primary navigation" class="p-3 flex flex-col gap-1">
+          <a href="#overview" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#data-inputs" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Data &amp; Inputs</span>
+          </a>
+          <a href="#model-diagram" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Model Diagram</span>
+          </a>
+          <a href="#run-simulation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg">Run Simulation</span>
+          </a>
+          <a href="#validation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-lg">Validation</span>
+          </a>
+          <a href="#scenario-comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Scenario Comparison</span>
+          </a>
+          <a href="#recommendation" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg">Recommendation</span>
+          </a>
+          <a href="#help-about" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+            <span data-design-text-token="label-lg">Help / About</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Study Context -->
+      <div class="p-4 m-3 rounded-md bg-sidebar-navy-hover flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Operating Window</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">04:00–24:00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Replications</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">n = 30</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal Scope</span>
+          <span class="font-label text-label-sm text-on-sidebar-navy" data-design-text-token="label-sm">Outbound</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Bar -->
+      <header class="h-16 sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <h1 class="font-headline text-headline-md text-light-on-surface whitespace-nowrap shrink-0" data-design-text-token="headline-md">Recommendation</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md whitespace-nowrap shrink-0" data-design-text-token="label-md">
+            Outbound Terminal • 04:00–24:00
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- COMPONENT: select-native -->
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="inline-flex items-center gap-2">
+            <span class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Scenario</span>
+            <select id="scenario-selector" class="max-w-[235px] rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-1.5 pl-2.5 pr-8 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="baseline" selected data-design-text-token="body-md">Baseline (20 counters / 6 lanes)</option>
+              <option value="plus-two-lanes" data-design-text-token="body-md">What-if A: +2 Security Lanes (20 / 8)</option>
+              <option value="balanced" data-design-text-token="body-md">What-if B: Balanced Staffing (24 / 7)</option>
+            </select>
+          </label>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="run-simulation-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm whitespace-nowrap shrink-0 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Run simulation</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 12-Column Grid Content -->
+      <main class="p-6 grid grid-cols-12 gap-6">
+
+        <!-- Row 1: Highlighted Hero Recommendation Card (12 cols) -->
+        <section aria-label="Recommended configuration" class="col-span-12 bg-light-surface-container-lowest rounded-md border-2 border-light-primary p-6 card-elevation flex flex-col gap-6">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="flex flex-col gap-2 max-w-2xl">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-body-sm" aria-hidden="true">recommend</span>
+                  <span data-design-text-token="label-sm">Optimal Staffing Policy</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+                  <span data-design-text-token="label-sm">Pareto-optimal • 30 replications</span>
+                </span>
+              </div>
+              <h2 class="font-headline text-headline-lg text-light-on-surface text-balance" data-design-text-token="headline-lg">
+                Open 22 counters, 7 lanes with dynamic opening
+              </h2>
+              <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+                Keep 22 check-in counters and 6 base security lanes open; automatically open a 7th and 8th lane when the security queue exceeds 15 passengers and close when below 5.
+              </p>
+            </div>
+
+            <button id="export-report-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm whitespace-nowrap shrink-0 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">summarize</span>
+              <span data-design-text-token="label-lg">Export report summary</span>
+            </button>
+          </div>
+
+          <!-- Expected Improvement Metrics Strip -->
+          <div class="grid grid-cols-4 gap-4 pt-4 border-t border-light-outline-variant">
+            <div class="p-4 rounded bg-light-success-container flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-success-container" data-design-text-token="label-md">Security wait impact</span>
+              <span class="font-title text-title-md text-light-on-success-container tabular-nums" data-design-text-token="title-md">-32% security wait</span>
+              <span class="font-mono text-mono-sm text-light-on-success-container tabular-nums" data-design-text-token="mono-sm">8.9 min → 6.0 min</span>
+            </div>
+
+            <div class="p-4 rounded bg-light-surface-container-low flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Check-in wait impact</span>
+              <span class="font-title text-title-md text-light-success tabular-nums" data-design-text-token="title-md">-23% check-in wait</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">6.4 min → 4.9 min</span>
+            </div>
+
+            <div class="p-4 rounded bg-light-warning-container flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-warning-container" data-design-text-token="label-md">Resource-hour proxy</span>
+              <span class="font-title text-title-md text-light-on-warning-container tabular-nums" data-design-text-token="title-md">+9% staffing cost</span>
+              <span class="font-mono text-mono-sm text-light-on-warning-container tabular-nums" data-design-text-token="mono-sm">520 → 567 hrs/day</span>
+            </div>
+
+            <div class="p-4 rounded bg-light-surface-container-low flex flex-col gap-1">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Peak system time</span>
+              <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">41 min max</span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Down from 52 min</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 2: Cost vs Waiting-Time Trade-off Chart (12 cols) -->
+        <section class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Cost vs. average total waiting-time trade-off</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Daily staffing cost (counter-hours + lane-hours) vs. mean total queue wait (check-in + security, min)</p>
+            </div>
+            <div class="flex items-center gap-4">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-primary inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Recommended (22 / 7 Dynamic)</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-outline inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Alternative configurations</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+                <span class="w-4 border-t-2 border-dashed border-accent-teal inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">Pareto frontier</span>
+              </span>
+            </div>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 980 300" class="w-full h-auto" role="img" aria-label="Scatter plot of daily staffing cost versus average total waiting time with Pareto frontier and recommended configuration highlighted">
+              <!-- Horizontal Gridlines (Wait: 6 to 18 min) -->
+              <g font-family="Inter, sans-serif" font-size="11" fill="#64748B">
+                <line x1="72" y1="30" x2="940" y2="30" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="64" y="34" text-anchor="end">18 min</text>
+
+                <line x1="72" y1="80" x2="940" y2="80" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="64" y="84" text-anchor="end">15 min</text>
+
+                <line x1="72" y1="130" x2="940" y2="130" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="64" y="134" text-anchor="end">12 min</text>
+
+                <line x1="72" y1="180" x2="940" y2="180" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="64" y="184" text-anchor="end">9 min</text>
+
+                <line x1="72" y1="230" x2="940" y2="230" stroke="#CBD5E1" stroke-width="1.2"></line>
+                <text x="64" y="234" text-anchor="end">6 min</text>
+              </g>
+
+              <!-- Vertical Gridlines (Cost: 480 to 640 resource-hrs) -->
+              <!-- x = 72 + ((cost - 480) / 160) * 868 -->
+              <g font-family="Inter, sans-serif" font-size="11" fill="#64748B" text-anchor="middle">
+                <line x1="72" y1="30" x2="72" y2="230" stroke="#CBD5E1" stroke-width="1.2"></line>
+                <text x="72" y="250">480 hrs</text>
+
+                <line x1="289" y1="30" x2="289" y2="230" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="289" y="250">520 hrs</text>
+
+                <line x1="506" y1="30" x2="506" y2="230" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="506" y="250">560 hrs</text>
+
+                <line x1="723" y1="30" x2="723" y2="230" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="723" y="250">600 hrs</text>
+
+                <line x1="940" y1="30" x2="940" y2="230" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="940" y="250">640 hrs</text>
+
+                <text x="506" y="276" font-weight="600" fill="#475569">Daily staffing cost proxy (counter-hours + lane-hours)</text>
+              </g>
+
+              <!-- SLA Target Line (12 min) -->
+              <line x1="72" y1="130" x2="940" y2="130" stroke="#0EA5A4" stroke-width="1" stroke-dasharray="4 4" opacity="0.65"></line>
+              <text x="934" y="123" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#006A69" text-anchor="end">Target ≤ 12.0 min wait</text>
+
+              <!-- Pareto Frontier Curve -->
+              <!-- (490, 17.6) -> x=126, y=37 | (520, 13.1) -> x=289, y=112 | (567, 10.9) -> x=544, y=148 | (635, 8.8) -> x=913, y=183 -->
+              <path d="M 126 37 Q 210 88, 289 112 T 544 148 T 913 183" fill="none" stroke="#0EA5A4" stroke-width="2" stroke-dasharray="6 4"></path>
+
+              <!-- Alternative Points -->
+              <!-- Understaffed (18/6): cost 480, wait 17.8 -> x=72, y=33 -> actually 490,17.6 x=126, y=37 -->
+              <circle cx="126" cy="37" r="6" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"></circle>
+              <text x="138" y="41" font-family="Inter, sans-serif" font-size="11" fill="#475569">18 / 6 (17.6 min)</text>
+
+              <!-- Baseline (20/6): cost 520, wait 15.3 -> x=289, y=75 -->
+              <circle cx="289" cy="75" r="6" fill="#64748B" stroke="#FFFFFF" stroke-width="1.5"></circle>
+              <text x="301" y="71" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Baseline (20 / 6) • 15.3 min</text>
+
+              <!-- Single Shared Queue (20/6): cost 520, wait 13.1 -> x=289, y=112 -->
+              <circle cx="289" cy="112" r="6" fill="#0EA5A4" stroke="#FFFFFF" stroke-width="1.5"></circle>
+              <text x="301" y="116" font-family="Inter, sans-serif" font-size="11" fill="#475569">Single shared queue (13.1 min)</text>
+
+              <!-- +2 counters (22/6): cost 560, wait 14.0 -> x=506, y=97 -->
+              <circle cx="506" cy="97" r="6" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"></circle>
+              <text x="518" y="94" font-family="Inter, sans-serif" font-size="11" fill="#475569">+2 counters (14.0 min)</text>
+
+              <!-- +4 counters (24/6): cost 600, wait 13.0 -> x=723, y=113 -->
+              <circle cx="723" cy="113" r="6" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"></circle>
+              <text x="723" y="101" font-family="Inter, sans-serif" font-size="11" fill="#475569" text-anchor="middle">+4 counters (13.0 min)</text>
+
+              <!-- Overstaffed (26/9): cost 635, wait 8.8 -> x=913, y=183 -->
+              <circle cx="913" cy="183" r="6" fill="#94A3B8" stroke="#FFFFFF" stroke-width="1.5"></circle>
+              <text x="913" y="203" font-family="Inter, sans-serif" font-size="11" fill="#475569" text-anchor="end">26 / 9 static (8.8 min)</text>
+
+              <!-- RECOMMENDED POINT: (22 counters, 7 lanes dynamic): cost 567, wait 10.9 -> x=544, y=148 -->
+              <circle cx="544" cy="148" r="16" fill="#DCE1FF" opacity="0.85"></circle>
+              <circle cx="544" cy="148" r="8" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="2"></circle>
+              <rect x="562" y="135" width="212" height="36" rx="6" fill="#1E3A8A"></rect>
+              <text x="572" y="151" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#FFFFFF">Recommended: 22 / 7 Dynamic</text>
+              <text x="572" y="164" font-family="JetBrains Mono, monospace" font-size="10" fill="#DCE1FF">567 hrs (+9%) • 10.9 min wait</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Row 3: Why this option (6 cols) + Limitations and assumptions (6 cols) -->
+        <section class="col-span-6 h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">check_circle</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Why this option</h2>
+          </header>
+
+          <ul class="flex flex-col gap-3">
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-primary mt-2 shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                Targets the primary bottleneck: cuts mean security wait by 32% (8.9 to 6.0 min) and lowers 95th-percentile system time from 52 min to 41 min.
+              </p>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-primary mt-2 shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                Dynamic lane opening absorbs the 06:00–08:30 and 16:30–18:30 departure banks without paying for idle security lanes during midday troughs.
+              </p>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-primary mt-2 shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                Adding 2 check-in counters (20 to 22) reduces counter utilization from 78% to 71%, preventing upstream spillover into the concourse.
+              </p>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-primary mt-2 shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                Strictly dominates adding 4 static counters (567 vs. 600 resource-hours) while delivering 2.1 min lower average total wait time.
+              </p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="col-span-6 h-full bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-md text-light-warning" aria-hidden="true">info</span>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Limitations and assumptions</h2>
+          </header>
+
+          <ul class="flex flex-col gap-3">
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-warning mt-2 shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                Service times use stationary lognormal distributions; weather disruptions, equipment faults, and irregular operations (IROPs) are excluded.
+              </p>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-warning mt-2 shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                Dynamic lane opening assumes a 5-minute staff mobilization lag once the security queue crosses the 15-passenger threshold.
+              </p>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-warning mt-2 shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                Results reflect a single representative schedule (320 flights, ~45,000 passengers) without seasonal domestic/international mix shifts.
+              </p>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-light-warning mt-2 shrink-0" aria-hidden="true"></span>
+              <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">
+                The cost proxy weights counter-hours and security lane-hours equally (1:1) and omits shift-minimum rules or overtime premiums.
+              </p>
+            </li>
+          </ul>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+
+</body></html>

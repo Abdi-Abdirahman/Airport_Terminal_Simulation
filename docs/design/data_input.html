@@ -1,0 +1,819 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data &amp; Inputs — AirportSim</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-teal': '#0EA5A4',
+        'warning-amber': '#F59E0B',
+        'danger-red': '#DC2626',
+        'success-green': '#16A34A',
+        'sidebar-navy': '#0F172A',
+        'on-sidebar-navy': '#F8FAFC',
+        'sidebar-navy-hover': '#1E293B',
+        'sidebar-navy-muted': '#94A3B8',
+        'light-primary': '#1E3A8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#05297A',
+        'light-secondary': '#006A69',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#00504F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#472A00',
+        'light-success': '#006E2D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#002109',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-elevation {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Left Dark-Navy Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-sidebar-navy text-on-sidebar-navy flex flex-col justify-between border-r border-sidebar-navy-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center gap-3 border-b border-sidebar-navy-hover">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-sidebar-navy text-headline-md" aria-hidden="true">flight_takeoff</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-sidebar-navy" data-design-text-token="title-md">AirportSim</span>
+            <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal DES v2.4</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (8 items) -->
+        <nav aria-label="Primary navigation" class="p-3 flex flex-col gap-1">
+          <a href="#overview" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#data-inputs" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Data &amp; Inputs</span>
+          </a>
+          <a href="#model-diagram" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Model Diagram</span>
+          </a>
+          <a href="#run-simulation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg">Run Simulation</span>
+          </a>
+          <a href="#validation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-lg">Validation</span>
+          </a>
+          <a href="#scenario-comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Scenario Comparison</span>
+          </a>
+          <a href="#recommendation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg">Recommendation</span>
+          </a>
+          <a href="#help-about" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+            <span data-design-text-token="label-lg">Help / About</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Study Context -->
+      <div class="p-4 m-3 rounded-md bg-sidebar-navy-hover flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Operating Window</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">04:00–24:00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Replications</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">n = 30</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal Scope</span>
+          <span class="font-label text-label-sm text-on-sidebar-navy" data-design-text-token="label-sm">Outbound</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Bar -->
+      <header class="h-16 sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Data &amp; Inputs</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">
+            Outbound Terminal • 04:00–24:00
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- COMPONENT: select-native -->
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="inline-flex items-center gap-2.5">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Scenario</span>
+            <select id="scenario-selector" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-1.5 pl-3 pr-9 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="baseline" selected data-design-text-token="body-md">Baseline (20 counters / 6 lanes)</option>
+              <option value="plus-two-lanes" data-design-text-token="body-md">What-if A: +2 Security Lanes (20 / 8)</option>
+              <option value="balanced" data-design-text-token="body-md">What-if B: Balanced Staffing (24 / 7)</option>
+            </select>
+          </label>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="run-simulation-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Run simulation</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 12-Column Grid Content -->
+      <main class="p-6 grid grid-cols-12 gap-6">
+
+        <!-- Tab Navigation Bar (12 cols) -->
+        <div class="col-span-12 flex items-center justify-between border-b border-light-outline-variant pb-1">
+          <div role="tablist" aria-label="Input data categories" class="flex items-center gap-2">
+            <button id="tab-flight-schedule" role="tab" aria-selected="true" aria-controls="panel-flight-schedule" type="button" class="px-4 py-2.5 rounded-t font-label text-label-lg border-b-2 border-light-primary text-light-primary bg-light-surface-container-lowest transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Flight schedule</span>
+            </button>
+            <button id="tab-arrival-curve" role="tab" aria-selected="false" aria-controls="panel-arrival-curve" type="button" class="px-4 py-2.5 rounded-t font-label text-label-lg border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Arrival curve</span>
+            </button>
+            <button id="tab-service-times" role="tab" aria-selected="false" aria-controls="panel-service-times" type="button" class="px-4 py-2.5 rounded-t font-label text-label-lg border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Service times</span>
+            </button>
+          </div>
+
+          <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Dataset: baseline_terminal_day.csv</span>
+        </div>
+
+        <!-- TAB PANEL 1: Flight Schedule -->
+        <section id="panel-flight-schedule" role="tabpanel" aria-labelledby="tab-flight-schedule" class="col-span-12 grid grid-cols-12 gap-6">
+          <!-- CSV Upload Area (12 cols) -->
+          <div class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+            <div class="border-2 border-dashed border-light-outline-variant rounded-md bg-light-surface p-6 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">upload_file</span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Upload flight schedule CSV</h2>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Required columns: flight_id, departure_time, aircraft_seats, load_factor, route_type</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-mono-sm text-light-on-surface-variant bg-light-surface-container-low px-3 py-1.5 rounded" data-design-text-token="mono-sm">baseline_320_flights.csv (24 KB)</span>
+                <label class="inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg cursor-pointer hover:opacity-90 transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+                  <span data-design-text-token="label-lg">Choose CSV</span>
+                  <input type="file" accept=".csv" class="sr-only">
+                </label>
+              </div>
+            </div>
+
+            <!-- Validation Status Banner -->
+            <div role="status" class="rounded bg-light-success-container text-light-on-success-container px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-title-md shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">320 flights loaded, 0 errors</span>
+              </div>
+              <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Window: 04:00–24:00 • Expected pax: 45,120</span>
+            </div>
+          </div>
+
+          <!-- Flight Schedule Table (12 cols) -->
+          <div class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-4">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Loaded outbound flight schedule</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Showing 8 representative departures of 320 total flights</p>
+              </div>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Rows 1–8 of 320</span>
+            </header>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant text-light-on-surface-variant">
+                    <th class="py-2.5 pr-4 font-label text-label-md" data-design-text-token="label-md">Flight ID</th>
+                    <th class="py-2.5 px-4 font-label text-label-md" data-design-text-token="label-md">Departure time</th>
+                    <th class="py-2.5 px-4 font-label text-label-md text-right" data-design-text-token="label-md">Aircraft seats</th>
+                    <th class="py-2.5 px-4 font-label text-label-md text-right" data-design-text-token="label-md">Load factor</th>
+                    <th class="py-2.5 pl-4 font-label text-label-md" data-design-text-token="label-md">Domestic / International</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr>
+                    <td class="py-3 pr-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">AS-104</td>
+                    <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">06:15</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">180</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">88%</td>
+                    <td class="py-3 pl-4">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Domestic</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">AS-112</td>
+                    <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">06:40</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">220</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">91%</td>
+                    <td class="py-3 pl-4">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">International</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">AS-208</td>
+                    <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">07:25</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">162</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">84%</td>
+                    <td class="py-3 pl-4">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Domestic</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">AS-315</td>
+                    <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">08:10</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">290</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">93%</td>
+                    <td class="py-3 pl-4">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">International</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">AS-422</td>
+                    <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">12:30</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">180</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">86%</td>
+                    <td class="py-3 pl-4">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Domestic</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">AS-519</td>
+                    <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">15:45</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">150</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">79%</td>
+                    <td class="py-3 pl-4">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Domestic</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">AS-604</td>
+                    <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">18:20</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">240</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">90%</td>
+                    <td class="py-3 pl-4">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">International</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">AS-711</td>
+                    <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">20:50</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">180</td>
+                    <td class="py-3 px-4 text-right font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">82%</td>
+                    <td class="py-3 pl-4">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Domestic</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB PANEL 2: Arrival Curve -->
+        <section id="panel-arrival-curve" role="tabpanel" aria-labelledby="tab-arrival-curve" hidden class="col-span-12 grid grid-cols-12 gap-6">
+          <div class="col-span-8 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+            <header class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Minutes-before-departure arrival histogram</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Empirical arrival lead time vs. fitted Beta(3.2, 4.1) distribution</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-3 h-3 rounded-sm bg-light-primary-container border border-light-primary inline-block" aria-hidden="true"></span>
+                  <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Observed (%)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-3 h-1 rounded-full bg-accent-teal inline-block" aria-hidden="true"></span>
+                  <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Fitted density</span>
+                </div>
+              </div>
+            </header>
+
+            <div class="w-full">
+              <svg viewBox="0 0 680 260" class="w-full h-auto" role="img" aria-label="Histogram of minutes before departure with fitted distribution curve overlaid">
+                <g font-family="Inter, sans-serif" font-size="11" fill="#64748B">
+                  <line x1="50" y1="20" x2="650" y2="20" stroke="#E2E8F0" stroke-width="1"></line>
+                  <text x="42" y="24" text-anchor="end">25%</text>
+                  <line x1="50" y1="68" x2="650" y2="68" stroke="#E2E8F0" stroke-width="1"></line>
+                  <text x="42" y="72" text-anchor="end">20%</text>
+                  <line x1="50" y1="116" x2="650" y2="116" stroke="#E2E8F0" stroke-width="1"></line>
+                  <text x="42" y="120" text-anchor="end">15%</text>
+                  <line x1="50" y1="164" x2="650" y2="164" stroke="#E2E8F0" stroke-width="1"></line>
+                  <text x="42" y="168" text-anchor="end">10%</text>
+                  <line x1="50" y1="212" x2="650" y2="212" stroke="#CBD5E1" stroke-width="1"></line>
+                  <text x="42" y="216" text-anchor="end">0%</text>
+                  <text x="14" y="116" text-anchor="middle" transform="rotate(-90 14 116)" font-size="11" fill="#475569">Share (%)</text>
+                </g>
+
+                <!-- Histogram Bars (180 min down to 0 min before departure) -->
+                <g fill="#1E3A8A" fill-opacity="0.22" stroke="#1E3A8A" stroke-width="1">
+                  <rect x="64" y="196" width="44" height="16" rx="2"></rect>
+                  <rect x="116" y="168" width="44" height="44" rx="2"></rect>
+                  <rect x="168" y="124" width="44" height="88" rx="2"></rect>
+                  <rect x="220" y="74" width="44" height="138" rx="2"></rect>
+                  <rect x="272" y="42" width="44" height="170" rx="2"></rect>
+                  <rect x="324" y="54" width="44" height="158" rx="2"></rect>
+                  <rect x="376" y="88" width="44" height="124" rx="2"></rect>
+                  <rect x="428" y="136" width="44" height="76" rx="2"></rect>
+                  <rect x="480" y="176" width="44" height="36" rx="2"></rect>
+                  <rect x="532" y="198" width="44" height="14" rx="2"></rect>
+                  <rect x="584" y="206" width="44" height="6" rx="2"></rect>
+                </g>
+
+                <!-- Overlaid Fitted Beta Curve (#0EA5A4) -->
+                <path d="M 60 206 C 110 186, 175 130, 240 68 C 280 32, 315 34, 355 62 C 415 104, 480 174, 628 210" fill="none" stroke="#0EA5A4" stroke-width="3" stroke-linecap="round"></path>
+
+                <g font-family="Inter, sans-serif" font-size="11" fill="#64748B" text-anchor="middle">
+                  <text x="86" y="234">180 min</text>
+                  <text x="190" y="234">150 min</text>
+                  <text x="294" y="234">120 min</text>
+                  <text x="398" y="234">90 min</text>
+                  <text x="502" y="234">60 min</text>
+                  <text x="606" y="234">30 min</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="col-span-4 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-4">
+              <header>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Arrival distribution summary</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Goodness-of-fit &amp; lead-time parameters</p>
+              </header>
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between py-2 border-b border-light-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Selected family</span>
+                  <span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">Beta(3.2, 4.1)</span>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-light-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mean lead time</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">92.4 min</span>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-light-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Std deviation</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">28.6 min</span>
+                </div>
+                <div class="flex items-center justify-between py-2 border-b border-light-outline-variant">
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">KS p-value</span>
+                  <span class="font-mono text-mono-sm text-light-success tabular-nums" data-design-text-token="mono-sm">0.412</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-3.5 rounded bg-light-secondary-container text-light-on-secondary-container">
+              <p class="font-body text-body-sm" data-design-text-token="body-sm">International passengers shift +25 min earlier than domestic passengers on average.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB PANEL 3: Service Times (Check-in & Security) -->
+        <section id="panel-service-times" role="tabpanel" aria-labelledby="tab-service-times" hidden class="col-span-12 grid grid-cols-12 gap-6">
+          <!-- Activity 1: Check-in Service Time -->
+          <div class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation grid grid-cols-12 gap-6">
+            <header class="col-span-12 flex items-center justify-between border-b border-light-outline-variant pb-3">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Activity 1: Check-in counter service time</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Fitted distribution: Lognormal(μ=1.32, σ=0.48) min • Mean 4.2 min</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-md" data-design-text-token="label-md">Selected: lognormal</span>
+            </header>
+
+            <!-- Histogram + Density -->
+            <div class="col-span-4 flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Histogram &amp; fitted density (min)</span>
+              <svg viewBox="0 0 320 190" class="w-full h-auto" role="img" aria-label="Check-in service time histogram with lognormal density">
+                <line x1="34" y1="155" x2="306" y2="155" stroke="#CBD5E1" stroke-width="1"></line>
+                <g fill="#1E3A8A" fill-opacity="0.22" stroke="#1E3A8A" stroke-width="1">
+                  <rect x="44" y="128" width="24" height="27"></rect>
+                  <rect x="72" y="72" width="24" height="83"></rect>
+                  <rect x="100" y="34" width="24" height="121"></rect>
+                  <rect x="128" y="48" width="24" height="107"></rect>
+                  <rect x="156" y="84" width="24" height="71"></rect>
+                  <rect x="184" y="114" width="24" height="41"></rect>
+                  <rect x="212" y="132" width="24" height="23"></rect>
+                  <rect x="240" y="143" width="24" height="12"></rect>
+                  <rect x="268" y="149" width="24" height="6"></rect>
+                </g>
+                <path d="M 42 146 C 72 88, 96 28, 118 32 C 148 38, 185 128, 294 152" fill="none" stroke="#0EA5A4" stroke-width="2.5"></path>
+                <g font-family="Inter, sans-serif" font-size="10" fill="#64748B" text-anchor="middle">
+                  <text x="56" y="172">1</text>
+                  <text x="112" y="172">3</text>
+                  <text x="168" y="172">5</text>
+                  <text x="224" y="172">7</text>
+                  <text x="280" y="172">9 min</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Candidate Distributions Table -->
+            <div class="col-span-5 flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Goodness-of-fit comparison</span>
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant text-light-on-surface-variant">
+                    <th class="py-1.5 pr-2 font-label text-label-sm" data-design-text-token="label-sm">Distribution</th>
+                    <th class="py-1.5 px-2 font-label text-label-sm text-right" data-design-text-token="label-sm">KS stat</th>
+                    <th class="py-1.5 px-2 font-label text-label-sm text-right" data-design-text-token="label-sm">Chi-sq</th>
+                    <th class="py-1.5 pl-2 font-label text-label-sm text-right" data-design-text-token="label-sm">p-value</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr>
+                    <td class="py-1.5 pr-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Exponential</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.142</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">48.6</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm text-light-error tabular-nums" data-design-text-token="mono-sm">&lt;0.001</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Erlang</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.064</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">18.4</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.048</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Weibull</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.051</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">12.9</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.167</td>
+                  </tr>
+                  <tr class="bg-light-success-container">
+                    <td class="py-1.5 pr-2 font-label text-label-md text-light-on-success-container" data-design-text-token="label-md">Selected: lognormal</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm text-light-on-success-container tabular-nums" data-design-text-token="mono-sm">0.024</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm text-light-on-success-container tabular-nums" data-design-text-token="mono-sm">5.1</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm text-light-on-success-container tabular-nums" data-design-text-token="mono-sm">0.742</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Gamma</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.039</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9.2</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.326</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Q-Q Plot -->
+            <div class="col-span-3 flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Lognormal Q-Q plot</span>
+              <svg viewBox="0 0 220 190" class="w-full h-auto" role="img" aria-label="Q-Q plot for check-in service time lognormal fit">
+                <rect x="30" y="15" width="170" height="145" fill="none" stroke="#E2E8F0" stroke-width="1"></rect>
+                <line x1="35" y1="155" x2="195" y2="20" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,3"></line>
+                <g fill="#1E3A8A">
+                  <circle cx="48" cy="144" r="3"></circle>
+                  <circle cx="64" cy="130" r="3"></circle>
+                  <circle cx="80" cy="117" r="3"></circle>
+                  <circle cx="96" cy="103" r="3"></circle>
+                  <circle cx="112" cy="90" r="3"></circle>
+                  <circle cx="128" cy="76" r="3"></circle>
+                  <circle cx="144" cy="63" r="3"></circle>
+                  <circle cx="160" cy="49" r="3"></circle>
+                  <circle cx="176" cy="36" r="3"></circle>
+                  <circle cx="188" cy="27" r="3"></circle>
+                </g>
+                <text x="115" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748B">Theoretical quantiles</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Activity 2: Security Screening Service Time -->
+          <div class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation grid grid-cols-12 gap-6">
+            <header class="col-span-12 flex items-center justify-between border-b border-light-outline-variant pb-3">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Activity 2: Security screening service time</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Fitted distribution: Lognormal(μ=0.88, σ=0.42) min • Mean 2.6 min</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-md" data-design-text-token="label-md">Selected: lognormal</span>
+            </header>
+
+            <!-- Histogram + Density -->
+            <div class="col-span-4 flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Histogram &amp; fitted density (min)</span>
+              <svg viewBox="0 0 320 190" class="w-full h-auto" role="img" aria-label="Security screening service time histogram with lognormal density">
+                <line x1="34" y1="155" x2="306" y2="155" stroke="#CBD5E1" stroke-width="1"></line>
+                <g fill="#0EA5A4" fill-opacity="0.22" stroke="#0EA5A4" stroke-width="1">
+                  <rect x="44" y="118" width="24" height="37"></rect>
+                  <rect x="72" y="54" width="24" height="101"></rect>
+                  <rect x="100" y="30" width="24" height="125"></rect>
+                  <rect x="128" y="58" width="24" height="97"></rect>
+                  <rect x="156" y="96" width="24" height="59"></rect>
+                  <rect x="184" y="124" width="24" height="31"></rect>
+                  <rect x="212" y="138" width="24" height="17"></rect>
+                  <rect x="240" y="146" width="24" height="9"></rect>
+                  <rect x="268" y="150" width="24" height="5"></rect>
+                </g>
+                <path d="M 42 140 C 70 74, 94 24, 116 30 C 146 38, 188 130, 294 152" fill="none" stroke="#1E3A8A" stroke-width="2.5"></path>
+                <g font-family="Inter, sans-serif" font-size="10" fill="#64748B" text-anchor="middle">
+                  <text x="56" y="172">0.5</text>
+                  <text x="112" y="172">2.0</text>
+                  <text x="168" y="172">3.5</text>
+                  <text x="224" y="172">5.0</text>
+                  <text x="280" y="172">6.5 min</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Candidate Distributions Table -->
+            <div class="col-span-5 flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Goodness-of-fit comparison</span>
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-outline-variant text-light-on-surface-variant">
+                    <th class="py-1.5 pr-2 font-label text-label-sm" data-design-text-token="label-sm">Distribution</th>
+                    <th class="py-1.5 px-2 font-label text-label-sm text-right" data-design-text-token="label-sm">KS stat</th>
+                    <th class="py-1.5 px-2 font-label text-label-sm text-right" data-design-text-token="label-sm">Chi-sq</th>
+                    <th class="py-1.5 pl-2 font-label text-label-sm text-right" data-design-text-token="label-sm">p-value</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                  <tr>
+                    <td class="py-1.5 pr-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Exponential</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.168</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">61.2</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm text-light-error tabular-nums" data-design-text-token="mono-sm">&lt;0.001</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Erlang</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.058</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">15.7</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.073</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Weibull</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.044</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">10.8</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.214</td>
+                  </tr>
+                  <tr class="bg-light-success-container">
+                    <td class="py-1.5 pr-2 font-label text-label-md text-light-on-success-container" data-design-text-token="label-md">Selected: lognormal</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm text-light-on-success-container tabular-nums" data-design-text-token="mono-sm">0.021</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm text-light-on-success-container tabular-nums" data-design-text-token="mono-sm">4.4</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm text-light-on-success-container tabular-nums" data-design-text-token="mono-sm">0.819</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-2 font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Gamma</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.036</td>
+                    <td class="py-1.5 px-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">8.5</td>
+                    <td class="py-1.5 pl-2 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.386</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Q-Q Plot -->
+            <div class="col-span-3 flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Lognormal Q-Q plot</span>
+              <svg viewBox="0 0 220 190" class="w-full h-auto" role="img" aria-label="Q-Q plot for security screening service time lognormal fit">
+                <rect x="30" y="15" width="170" height="145" fill="none" stroke="#E2E8F0" stroke-width="1"></rect>
+                <line x1="35" y1="155" x2="195" y2="20" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,3"></line>
+                <g fill="#0EA5A4">
+                  <circle cx="48" cy="145" r="3"></circle>
+                  <circle cx="64" cy="131" r="3"></circle>
+                  <circle cx="80" cy="116" r="3"></circle>
+                  <circle cx="96" cy="104" r="3"></circle>
+                  <circle cx="112" cy="89" r="3"></circle>
+                  <circle cx="128" cy="75" r="3"></circle>
+                  <circle cx="144" cy="61" r="3"></circle>
+                  <circle cx="160" cy="48" r="3"></circle>
+                  <circle cx="176" cy="35" r="3"></circle>
+                  <circle cx="188" cy="25" r="3"></circle>
+                </g>
+                <text x="115" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#64748B">Theoretical quantiles</text>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Persistent Model Parameter Table with Source Badges (12 cols) -->
+        <section class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex items-center justify-between gap-4">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Simulation input parameters &amp; provenance</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">All model inputs tagged by data source for academic reproducibility</p>
+            </div>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant">
+                  <th class="py-2.5 pr-4 font-label text-label-md" data-design-text-token="label-md">Parameter</th>
+                  <th class="py-2.5 px-4 font-label text-label-md" data-design-text-token="label-md">Value / distribution</th>
+                  <th class="py-2.5 px-4 font-label text-label-md" data-design-text-token="label-md">Notes</th>
+                  <th class="py-2.5 pl-4 font-label text-label-md text-right" data-design-text-token="label-md">Source</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Flight schedule &amp; seats</td>
+                  <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">320 flights (150–290 seats)</td>
+                  <td class="py-3 px-4 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Full operating day 04:00–24:00</td>
+                  <td class="py-3 pl-4 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Measured</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Arrival lead-time curve</td>
+                  <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">Beta(3.2, 4.1) on [15, 210] min</td>
+                  <td class="py-3 px-4 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">KS p-value = 0.412</td>
+                  <td class="py-3 pl-4 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Fitted</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Check-in service time</td>
+                  <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">Lognormal(μ=1.32, σ=0.48) min</td>
+                  <td class="py-3 px-4 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mean 4.2 min • KS p-value = 0.742</td>
+                  <td class="py-3 pl-4 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Fitted</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Security screening time</td>
+                  <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">Lognormal(μ=0.88, σ=0.42) min</td>
+                  <td class="py-3 px-4 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mean 2.6 min • KS p-value = 0.819</td>
+                  <td class="py-3 pl-4 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm" data-design-text-token="label-sm">Fitted</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Counter vs. kiosk split</td>
+                  <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">62% counter / 38% kiosk</td>
+                  <td class="py-3 px-4 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">IATA Passenger Survey 2024</td>
+                  <td class="py-3 pl-4 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">From paper</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Terminal walking speed</td>
+                  <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">Normal(1.25, 0.18) m/s</td>
+                  <td class="py-3 px-4 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Airport Terminal Design Handbook</td>
+                  <td class="py-3 pl-4 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">From paper</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-4 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">No-show / late rate</td>
+                  <td class="py-3 px-4 font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">1.8% of booked seats</td>
+                  <td class="py-3 px-4 font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Constant across all scenarios</td>
+                  <td class="py-3 pl-4 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">Assumed</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = [
+        { btn: document.getElementById('tab-flight-schedule'), panel: document.getElementById('panel-flight-schedule') },
+        { btn: document.getElementById('tab-arrival-curve'), panel: document.getElementById('panel-arrival-curve') },
+        { btn: document.getElementById('tab-service-times'), panel: document.getElementById('panel-service-times') }
+      ];
+
+      function activateTab(activeIdx) {
+        tabs.forEach(function (item, idx) {
+          var isSelected = idx === activeIdx;
+          if (!item.btn || !item.panel) return;
+          item.btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            item.btn.classList.add('border-light-primary', 'text-light-primary', 'bg-light-surface-container-lowest');
+            item.btn.classList.remove('border-transparent', 'text-light-on-surface-variant');
+            item.panel.removeAttribute('hidden');
+          } else {
+            item.btn.classList.remove('border-light-primary', 'text-light-primary', 'bg-light-surface-container-lowest');
+            item.btn.classList.add('border-transparent', 'text-light-on-surface-variant');
+            item.panel.setAttribute('hidden', '');
+          }
+        });
+      }
+
+      tabs.forEach(function (item, idx) {
+        if (item.btn) {
+          item.btn.addEventListener('click', function () {
+            activateTab(idx);
+          });
+        }
+      });
+    })();
+  </script>
+
+
+</body></html>

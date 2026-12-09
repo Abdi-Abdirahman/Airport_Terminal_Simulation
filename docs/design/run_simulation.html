@@ -1,0 +1,498 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Run Simulation — AirportSim</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-teal': '#0EA5A4',
+        'warning-amber': '#F59E0B',
+        'danger-red': '#DC2626',
+        'success-green': '#16A34A',
+        'sidebar-navy': '#0F172A',
+        'on-sidebar-navy': '#F8FAFC',
+        'sidebar-navy-hover': '#1E293B',
+        'sidebar-navy-muted': '#94A3B8',
+        'light-primary': '#1E3A8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#05297A',
+        'light-secondary': '#006A69',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#00504F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#472A00',
+        'light-success': '#006E2D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#002109',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-elevation {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Left Dark-Navy Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-sidebar-navy text-on-sidebar-navy flex flex-col justify-between border-r border-sidebar-navy-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center gap-3 border-b border-sidebar-navy-hover">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-sidebar-navy text-headline-md" aria-hidden="true">flight_takeoff</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-sidebar-navy" data-design-text-token="title-md">AirportSim</span>
+            <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal DES v2.4</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (8 items) -->
+        <nav aria-label="Primary navigation" class="p-3 flex flex-col gap-1">
+          <a href="#overview" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#data-inputs" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Data &amp; Inputs</span>
+          </a>
+          <a href="#model-diagram" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Model Diagram</span>
+          </a>
+          <a href="#run-simulation" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg">Run Simulation</span>
+          </a>
+          <a href="#validation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-lg">Validation</span>
+          </a>
+          <a href="#scenario-comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Scenario Comparison</span>
+          </a>
+          <a href="#recommendation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg">Recommendation</span>
+          </a>
+          <a href="#help-about" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+            <span data-design-text-token="label-lg">Help / About</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Study Context -->
+      <div class="p-4 m-3 rounded-md bg-sidebar-navy-hover flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Operating Window</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">04:00–24:00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Replications</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">n = 30</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal Scope</span>
+          <span class="font-label text-label-sm text-on-sidebar-navy" data-design-text-token="label-sm">Outbound</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Bar -->
+      <header class="h-16 sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Run Simulation</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">
+            Outbound Terminal • 04:00–24:00
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- COMPONENT: select-native -->
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="inline-flex items-center gap-2.5">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Scenario</span>
+            <select id="scenario-selector" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-1.5 pl-3 pr-9 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="baseline" selected data-design-text-token="body-md">Baseline (20 counters / 6 lanes)</option>
+              <option value="plus-two-lanes" data-design-text-token="body-md">What-if A: +2 Security Lanes (20 / 8)</option>
+              <option value="balanced" data-design-text-token="body-md">What-if B: Balanced Staffing (24 / 7)</option>
+            </select>
+          </label>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="topbar-run-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Run simulation</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 12-Column Grid Content -->
+      <main class="p-6 grid grid-cols-12 gap-6">
+
+        <!-- Left Column (6 cols): Simulation Configuration Form -->
+        <section aria-label="Simulation configuration" class="col-span-6 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-5">
+            <header class="border-b border-light-outline-variant pb-4">
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">What-if scenario parameters</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Configure staffing, queue discipline, demand, and Monte Carlo replications</p>
+            </header>
+
+            <!-- Slider 1: Check-in counters (5-40) -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <label for="input-counters" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Check-in counters</label>
+                <span id="val-counters" class="font-mono text-mono-sm text-light-primary bg-light-primary-container px-2.5 py-0.5 rounded-full tabular-nums" data-design-text-token="mono-sm">20 counters</span>
+              </div>
+              <input id="input-counters" type="range" min="5" max="40" value="20" class="w-full accent-light-primary cursor-pointer">
+              <div class="flex justify-between font-label text-label-sm text-light-outline tabular-nums">
+                <span data-design-text-token="label-sm">5</span>
+                <span data-design-text-token="label-sm">40</span>
+              </div>
+            </div>
+
+            <!-- Slider 2: Security lanes (2-15) -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <label for="input-lanes" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Security screening lanes</label>
+                <span id="val-lanes" class="font-mono text-mono-sm text-light-secondary bg-light-secondary-container px-2.5 py-0.5 rounded-full tabular-nums" data-design-text-token="mono-sm">6 lanes</span>
+              </div>
+              <input id="input-lanes" type="range" min="2" max="15" value="6" class="w-full accent-light-primary cursor-pointer">
+              <div class="flex justify-between font-label text-label-sm text-light-outline tabular-nums">
+                <span data-design-text-token="label-sm">2</span>
+                <span data-design-text-token="label-sm">15</span>
+              </div>
+            </div>
+
+            <!-- Queue Layout Toggle -->
+            <div class="flex flex-col gap-2">
+              <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Queue layout</span>
+              <div class="grid grid-cols-2 gap-2 p-1 rounded bg-light-surface-container-low border border-light-outline-variant">
+                <button type="button" id="queue-single" class="py-2 px-3 rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md shadow-sm" data-design-text-token="label-md">Single shared queue</button>
+                <button type="button" id="queue-multi" class="py-2 px-3 rounded text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface" data-design-text-token="label-md">Multiple queues</button>
+              </div>
+            </div>
+
+            <!-- Dynamic Lane Opening Switch + Threshold Fields -->
+            <div class="p-4 rounded-md bg-light-surface border border-light-outline-variant flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Dynamic lane opening</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Automatically open standby security lane during surges</span>
+                </div>
+                <label class="inline-flex items-center cursor-pointer">
+                  <input id="toggle-dynamic" type="checkbox" checked class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary w-5 h-5">
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Open when queue exceeds (N)</span>
+                  <input id="input-open-n" type="number" value="25" min="5" max="100" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+                <label class="flex flex-col gap-1.5">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Close when below (M)</span>
+                  <input id="input-close-m" type="number" value="8" min="0" max="50" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+              </div>
+            </div>
+
+            <!-- Slider 3: Passenger Demand Multiplier (80%-130%) -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <label for="input-demand" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Passenger demand multiplier</label>
+                <span id="val-demand" class="font-mono text-mono-sm text-light-on-surface bg-light-surface-container-low px-2.5 py-0.5 rounded-full tabular-nums" data-design-text-token="mono-sm">100% (~45,120 pax)</span>
+              </div>
+              <input id="input-demand" type="range" min="80" max="130" value="100" class="w-full accent-light-primary cursor-pointer">
+              <div class="flex justify-between font-label text-label-sm text-light-outline tabular-nums">
+                <span data-design-text-token="label-sm">80%</span>
+                <span data-design-text-token="label-sm">100%</span>
+                <span data-design-text-token="label-sm">130%</span>
+              </div>
+            </div>
+
+            <!-- Replications + Random Seed -->
+            <div class="grid grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Replications</span>
+                <input id="input-replications" type="number" value="30" min="1" max="200" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Random seed</span>
+                <input id="input-seed" type="number" value="42091" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-sm px-3 py-2 tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              </label>
+            </div>
+
+            <!-- Quick Demo Mode Switch -->
+            <div class="flex items-center justify-between gap-4 pt-2 border-t border-light-outline-variant">
+              <div class="flex flex-col">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Quick demo mode</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Run 5 fast replications for live classroom walkthroughs</span>
+              </div>
+              <label class="inline-flex items-center cursor-pointer">
+                <input id="toggle-demo" type="checkbox" class="rounded border-light-outline-variant text-light-primary focus:ring-light-primary w-5 h-5">
+              </label>
+            </div>
+          </div>
+
+          <!-- Primary & Secondary Action Buttons -->
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-light-outline-variant">
+            <button id="btn-reset-baseline" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Reset to baseline</span>
+            </button>
+            <button id="btn-run-sim" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-90 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg">Run simulation</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Column (6 cols): Run Status, Live Mini Charts, Elapsed Time, & Log Console -->
+        <section aria-label="Simulation execution monitor" class="col-span-6 flex flex-col gap-6">
+
+          <!-- Run Status Card with Progress Bar & Elapsed Time -->
+          <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-4">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Run status</h2>
+                <p id="status-rep-text" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Replication 12 of 30</p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Running</span>
+            </header>
+
+            <!-- Progress Bar -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Monte Carlo progress</span>
+                <span id="status-pct" class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">40%</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-light-surface-container-low overflow-hidden">
+                <div id="status-bar" class="h-full rounded-full bg-light-primary" style="width: 40%;"></div>
+              </div>
+            </div>
+
+            <!-- Elapsed Time Strip -->
+            <div class="grid grid-cols-3 gap-4 pt-2 border-t border-light-outline-variant">
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Elapsed time</span>
+                <span id="status-elapsed" class="font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">00:04.8</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Est. remaining</span>
+                <span class="font-mono text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">00:07.2</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Events / sec</span>
+                <span class="font-mono text-title-md text-light-secondary tabular-nums" data-design-text-token="title-md">112,400</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Mini Charts (2 side-by-side cards) -->
+          <div class="grid grid-cols-2 gap-6">
+            <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-5 card-elevation flex flex-col gap-3">
+              <div class="flex items-baseline justify-between">
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Check-in wait</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">6.4 min</span>
+              </div>
+              <svg viewBox="0 0 220 80" class="w-full h-auto" role="img" aria-label="Live running mean check-in wait across 12 replications">
+                <line x1="0" y1="70" x2="220" y2="70" stroke="#E2E8F0" stroke-width="1"></line>
+                <polyline fill="none" stroke="#1E3A8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="8,54 27,40 46,48 65,34 84,42 103,36 122,39 141,37 160,38 179,36 198,37 214,36"></polyline>
+                <circle cx="214" cy="36" r="3.5" fill="#1E3A8A"></circle>
+              </svg>
+              <span class="font-label text-label-sm text-light-outline" data-design-text-token="label-sm">Running mean (Rep 1–12)</span>
+            </div>
+
+            <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-5 card-elevation flex flex-col gap-3">
+              <div class="flex items-baseline justify-between">
+                <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Security wait</span>
+                <span class="font-mono text-mono-sm text-light-secondary tabular-nums" data-design-text-token="mono-sm">8.9 min</span>
+              </div>
+              <svg viewBox="0 0 220 80" class="w-full h-auto" role="img" aria-label="Live running mean security wait across 12 replications">
+                <line x1="0" y1="70" x2="220" y2="70" stroke="#E2E8F0" stroke-width="1"></line>
+                <polyline fill="none" stroke="#0EA5A4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="8,24 27,46 46,32 65,40 84,34 103,38 122,35 141,36 160,35 179,37 198,36 214,36"></polyline>
+                <circle cx="214" cy="36" r="3.5" fill="#0EA5A4"></circle>
+              </svg>
+              <span class="font-label text-label-sm text-light-outline" data-design-text-token="label-sm">Running mean (Rep 1–12)</span>
+            </div>
+          </div>
+
+          <!-- Log Console -->
+          <div class="bg-sidebar-navy text-on-sidebar-navy rounded-md p-5 card-elevation flex flex-col gap-3 flex-1">
+            <header class="flex items-center justify-between border-b border-sidebar-navy-hover pb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-title-md text-accent-teal" aria-hidden="true">terminal</span>
+                <span class="font-label text-label-md text-on-sidebar-navy" data-design-text-token="label-md">Simulation log console</span>
+              </div>
+              <span class="font-mono text-mono-sm text-sidebar-navy-muted" data-design-text-token="mono-sm">seed: 42091</span>
+            </header>
+            <div id="sim-log" class="font-mono text-mono-sm text-sidebar-navy-muted flex flex-col gap-1.5 leading-relaxed">
+              <span data-design-text-token="mono-sm">[00:00.0] Loaded 320 flights (45,120 pax) • Window 04:00–24:00</span>
+              <span data-design-text-token="mono-sm">[00:00.2] Config: 20 counters, 6 lanes (single shared queue)</span>
+              <span data-design-text-token="mono-sm">[00:02.1] Rep 06/30 complete • Check-in 6.3m | Security 8.8m</span>
+              <span data-design-text-token="mono-sm">[00:03.4] Rep 09/30 complete • Dynamic lane triggered at 07:45</span>
+              <span data-design-text-token="mono-sm">[00:04.4] Rep 11/30 complete • Check-in 6.4m | Security 8.9m</span>
+              <span class="text-on-sidebar-navy" data-design-text-token="mono-sm">[00:04.8] Rep 12/30 running • Peak security queue: 78 pax</span>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var counters = document.getElementById('input-counters');
+      var lanes = document.getElementById('input-lanes');
+      var demand = document.getElementById('input-demand');
+      var reps = document.getElementById('input-replications');
+      var demoToggle = document.getElementById('toggle-demo');
+      var qSingle = document.getElementById('queue-single');
+      var qMulti = document.getElementById('queue-multi');
+
+      function updateLabels() {
+        document.getElementById('val-counters').textContent = counters.value + ' counters';
+        document.getElementById('val-lanes').textContent = lanes.value + ' lanes';
+        var pax = Math.round(45120 * (Number(demand.value) / 100));
+        document.getElementById('val-demand').textContent = demand.value + '% (~' + pax.toLocaleString() + ' pax)';
+      }
+
+      if (counters) counters.addEventListener('input', updateLabels);
+      if (lanes) lanes.addEventListener('input', updateLabels);
+      if (demand) demand.addEventListener('input', updateLabels);
+
+      if (demoToggle && reps) {
+        demoToggle.addEventListener('change', function () {
+          reps.value = demoToggle.checked ? 5 : 30;
+        });
+      }
+
+      if (qSingle && qMulti) {
+        qSingle.addEventListener('click', function () {
+          qSingle.className = 'py-2 px-3 rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md shadow-sm';
+          qMulti.className = 'py-2 px-3 rounded text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface';
+        });
+        qMulti.addEventListener('click', function () {
+          qMulti.className = 'py-2 px-3 rounded bg-light-surface-container-lowest text-light-primary font-label text-label-md shadow-sm';
+          qSingle.className = 'py-2 px-3 rounded text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface';
+        });
+      }
+
+      var resetBtn = document.getElementById('btn-reset-baseline');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          counters.value = 20;
+          lanes.value = 6;
+          demand.value = 100;
+          reps.value = 30;
+          demoToggle.checked = false;
+          document.getElementById('input-open-n').value = 25;
+          document.getElementById('input-close-m').value = 8;
+          document.getElementById('input-seed').value = 42091;
+          updateLabels();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

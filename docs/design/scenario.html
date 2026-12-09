@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scenario Comparison — AirportSim</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-teal': '#0EA5A4',
+        'warning-amber': '#F59E0B',
+        'danger-red': '#DC2626',
+        'success-green': '#16A34A',
+        'sidebar-navy': '#0F172A',
+        'on-sidebar-navy': '#F8FAFC',
+        'sidebar-navy-hover': '#1E293B',
+        'sidebar-navy-muted': '#94A3B8',
+        'light-primary': '#1E3A8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#05297A',
+        'light-secondary': '#006A69',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#00504F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#472A00',
+        'light-success': '#006E2D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#002109',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-elevation {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Left Dark-Navy Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-sidebar-navy text-on-sidebar-navy flex flex-col justify-between border-r border-sidebar-navy-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center gap-3 border-b border-sidebar-navy-hover">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-sidebar-navy text-headline-md" aria-hidden="true">flight_takeoff</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-sidebar-navy" data-design-text-token="title-md">AirportSim</span>
+            <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal DES v2.4</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (8 items) -->
+        <nav aria-label="Primary navigation" class="p-3 flex flex-col gap-1">
+          <a href="#overview" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#data-inputs" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Data &amp; Inputs</span>
+          </a>
+          <a href="#model-diagram" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Model Diagram</span>
+          </a>
+          <a href="#run-simulation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg">Run Simulation</span>
+          </a>
+          <a href="#validation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-lg">Validation</span>
+          </a>
+          <a href="#scenario-comparison" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Scenario Comparison</span>
+          </a>
+          <a href="#recommendation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg">Recommendation</span>
+          </a>
+          <a href="#help-about" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+            <span data-design-text-token="label-lg">Help / About</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Study Context -->
+      <div class="p-4 m-3 rounded-md bg-sidebar-navy-hover flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Operating Window</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">04:00–24:00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Replications</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">n = 30</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal Scope</span>
+          <span class="font-label text-label-sm text-on-sidebar-navy" data-design-text-token="label-sm">Outbound</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Bar -->
+      <header class="h-16 sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <h1 class="font-headline text-headline-md text-light-on-surface whitespace-nowrap shrink-0" data-design-text-token="headline-md">Scenario Comparison</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md whitespace-nowrap shrink-0" data-design-text-token="label-md">
+            Outbound Terminal • 04:00–24:00
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <!-- COMPONENT: select-native -->
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="inline-flex items-center gap-2">
+            <span class="font-label text-label-md text-light-on-surface-variant whitespace-nowrap" data-design-text-token="label-md">Scenario</span>
+            <select id="scenario-selector" class="max-w-[235px] rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-1.5 pl-2.5 pr-8 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="baseline" selected data-design-text-token="body-md">Baseline (20 counters / 6 lanes)</option>
+              <option value="plus-two-lanes" data-design-text-token="body-md">What-if A: +2 Security Lanes (20 / 8)</option>
+              <option value="balanced" data-design-text-token="body-md">What-if B: Balanced Staffing (24 / 7)</option>
+            </select>
+          </label>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="run-simulation-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm whitespace-nowrap shrink-0 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Run simulation</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 12-Column Grid Content -->
+      <main class="p-6 grid grid-cols-12 gap-6">
+
+        <!-- Multi-Select Scenario Bar & Download CSV Button (12 cols) -->
+        <section aria-label="Scenario filter" class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant px-6 py-4 card-elevation flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="font-label text-label-md text-light-on-surface-variant mr-1" data-design-text-token="label-md">Compare:</span>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary w-3.5 h-3.5">
+              <span data-design-text-token="label-sm">Baseline</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary w-3.5 h-3.5">
+              <span data-design-text-token="label-sm">+2 counters</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary w-3.5 h-3.5">
+              <span data-design-text-token="label-sm">+4 counters</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary w-3.5 h-3.5">
+              <span data-design-text-token="label-sm">Single shared queue</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary w-3.5 h-3.5">
+              <span data-design-text-token="label-sm">Dynamic security lanes</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm cursor-pointer">
+              <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary w-3.5 h-3.5">
+              <span data-design-text-token="label-sm">Peak-day stress +25%</span>
+            </label>
+          </div>
+
+          <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+            <span data-design-text-token="label-md">Download results (CSV)</span>
+          </button>
+        </section>
+
+        <!-- Scenario Comparison Table (12 cols) -->
+        <section class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex items-center justify-between gap-4">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Paired statistical comparison vs. baseline (n = 30 replications)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Two-sided paired t-test on total waiting time (α = 0.05) with resource-hour cost proxies</p>
+            </div>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant text-light-on-surface-variant">
+                  <th class="py-2.5 pr-3 font-label text-label-md" data-design-text-token="label-md">Scenario</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Check-in (95% CI)</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Security (95% CI)</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Counter-hrs</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Lane-hrs</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Paired Δ</th>
+                  <th class="py-2.5 px-2.5 font-label text-label-md text-right" data-design-text-token="label-md">p-value</th>
+                  <th class="py-2.5 pl-2.5 font-label text-label-md text-right" data-design-text-token="label-md">Significance</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="py-3 pr-3 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Baseline (20 / 6)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6.4 (6.1–6.7)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">8.9 (8.4–9.4)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">400</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">120</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">—</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">—</td>
+                  <td class="py-3 pl-2.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Reference</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">+2 counters (22 / 6)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4.9 (4.6–5.2)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9.1 (8.6–9.6)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">440</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">120</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-success tabular-nums" data-design-text-token="mono-sm">-1.3 min</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">0.004</td>
+                  <td class="py-3 pl-2.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Improved</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">+4 counters (24 / 6)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3.8 (3.5–4.1)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9.2 (8.7–9.7)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">480</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">120</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-success tabular-nums" data-design-text-token="mono-sm">-2.3 min</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">&lt;0.001</td>
+                  <td class="py-3 pl-2.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Improved</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Single shared queue</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">5.3 (5.0–5.6)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">7.8 (7.4–8.2)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">400</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">120</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-success tabular-nums" data-design-text-token="mono-sm">-2.2 min</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">&lt;0.001</td>
+                  <td class="py-3 pl-2.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Improved</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Dynamic security lanes</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6.4 (6.1–6.7)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4.6 (4.3–4.9)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">400</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">134</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-success tabular-nums" data-design-text-token="mono-sm">-4.3 min</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">&lt;0.001</td>
+                  <td class="py-3 pl-2.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Improved</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3 pr-3 font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">Peak-day stress +25%</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-error tabular-nums" data-design-text-token="mono-sm">12.8 (12.0–13.6)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-error tabular-nums" data-design-text-token="mono-sm">19.4 (18.2–20.6)</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">400</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">120</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm text-light-error tabular-nums" data-design-text-token="mono-sm">+16.9 min</td>
+                  <td class="py-3 px-2.5 text-right font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">&lt;0.001</td>
+                  <td class="py-3 pl-2.5 text-right">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm" data-design-text-token="label-sm">Degraded</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Row 3: Bar Chart with Error Bars (6 cols) + Box Plot (6 cols) -->
+        <section class="col-span-6 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Average total wait time by scenario (min)</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Mean ± 95% confidence interval whiskers (check-in + security)</p>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 520 230" class="w-full h-auto" role="img" aria-label="Bar chart with 95% CI error bars comparing average waiting time across scenarios">
+              <g font-family="Inter, sans-serif" font-size="10" fill="#64748B">
+                <line x1="42" y1="20" x2="500" y2="20" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="36" y="24" text-anchor="end">35</text>
+                <line x1="42" y1="62" x2="500" y2="62" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="36" y="66" text-anchor="end">25</text>
+                <line x1="42" y1="104" x2="500" y2="104" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="36" y="108" text-anchor="end">15</text>
+                <line x1="42" y1="146" x2="500" y2="146" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="36" y="150" text-anchor="end">5</text>
+                <line x1="42" y1="175" x2="500" y2="175" stroke="#CBD5E1" stroke-width="1"></line>
+                <text x="36" y="179" text-anchor="end">0</text>
+                <text x="12" y="98" text-anchor="middle" transform="rotate(-90 12 98)" font-size="10" fill="#475569">Wait (min)</text>
+              </g>
+
+              <!-- Bars -->
+              <rect x="58" y="108" width="42" height="67" rx="3" fill="#1E3A8A"></rect>
+              <rect x="134" y="114" width="42" height="61" rx="3" fill="#1E3A8A" fill-opacity="0.85"></rect>
+              <rect x="210" y="118" width="42" height="57" rx="3" fill="#1E3A8A" fill-opacity="0.75"></rect>
+              <rect x="286" y="118" width="42" height="57" rx="3" fill="#0EA5A4"></rect>
+              <rect x="362" y="127" width="42" height="48" rx="3" fill="#16A34A"></rect>
+              <rect x="438" y="34" width="42" height="141" rx="3" fill="#DC2626"></rect>
+
+              <!-- Error Bars -->
+              <g stroke="#0F172A" stroke-width="1.5">
+                <line x1="79" y1="103" x2="79" y2="113"></line><line x1="74" y1="103" x2="84" y2="103"></line><line x1="74" y1="113" x2="84" y2="113"></line>
+                <line x1="155" y1="110" x2="155" y2="118"></line><line x1="150" y1="110" x2="160" y2="110"></line><line x1="150" y1="118" x2="160" y2="118"></line>
+                <line x1="231" y1="114" x2="231" y2="122"></line><line x1="226" y1="114" x2="236" y2="114"></line><line x1="226" y1="122" x2="236" y2="122"></line>
+                <line x1="307" y1="114" x2="307" y2="122"></line><line x1="302" y1="114" x2="312" y2="114"></line><line x1="302" y1="122" x2="312" y2="122"></line>
+                <line x1="383" y1="123" x2="383" y2="131"></line><line x1="378" y1="123" x2="388" y2="123"></line><line x1="378" y1="131" x2="388" y2="131"></line>
+                <line x1="459" y1="24" x2="459" y2="44"></line><line x1="454" y1="24" x2="464" y2="24"></line><line x1="454" y1="44" x2="464" y2="44"></line>
+              </g>
+
+              <g font-family="Inter, sans-serif" font-size="10" fill="#475569" text-anchor="middle">
+                <text x="79" y="194">Baseline</text>
+                <text x="155" y="194">+2 cnt</text>
+                <text x="231" y="194">+4 cnt</text>
+                <text x="307" y="194">Shared Q</text>
+                <text x="383" y="194">Dynamic</text>
+                <text x="459" y="194">Stress +25%</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Box Plot of Waiting-Time Distribution per Scenario (6 cols) -->
+        <section class="col-span-6 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header>
+            <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Waiting-time distribution per scenario (min)</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Box plot showing P5, Q1, median, Q3, and P95 across 30 replications</p>
+          </header>
+
+          <div class="w-full">
+            <svg viewBox="0 0 520 230" class="w-full h-auto" role="img" aria-label="Box plot of waiting time distribution per scenario">
+              <g font-family="Inter, sans-serif" font-size="10" fill="#64748B">
+                <line x1="42" y1="20" x2="500" y2="20" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="36" y="24" text-anchor="end">45</text>
+                <line x1="42" y1="60" x2="500" y2="60" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="36" y="64" text-anchor="end">30</text>
+                <line x1="42" y1="100" x2="500" y2="100" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="36" y="104" text-anchor="end">15</text>
+                <line x1="42" y1="140" x2="500" y2="140" stroke="#E2E8F0" stroke-width="1"></line>
+                <text x="36" y="144" text-anchor="end">5</text>
+                <line x1="42" y1="175" x2="500" y2="175" stroke="#CBD5E1" stroke-width="1"></line>
+                <text x="36" y="179" text-anchor="end">0</text>
+              </g>
+
+              <!-- Box Plots (6 scenarios) -->
+              <!-- Baseline -->
+              <g stroke="#1E3A8A" stroke-width="1.5">
+                <line x1="79" y1="86" x2="79" y2="150"></line><line x1="69" y1="86" x2="89" y2="86"></line><line x1="69" y1="150" x2="89" y2="150"></line>
+                <rect x="63" y="102" width="32" height="30" fill="#DCE1FF"></rect>
+                <line x1="63" y1="116" x2="95" y2="116" stroke-width="2.5"></line>
+              </g>
+              <!-- +2 counters -->
+              <g stroke="#1E3A8A" stroke-width="1.5">
+                <line x1="155" y1="92" x2="155" y2="154"></line><line x1="145" y1="92" x2="165" y2="92"></line><line x1="145" y1="154" x2="165" y2="154"></line>
+                <rect x="139" y="108" width="32" height="28" fill="#DCE1FF"></rect>
+                <line x1="139" y1="122" x2="171" y2="122" stroke-width="2.5"></line>
+              </g>
+              <!-- +4 counters -->
+              <g stroke="#1E3A8A" stroke-width="1.5">
+                <line x1="231" y1="96" x2="231" y2="158"></line><line x1="221" y1="96" x2="241" y2="96"></line><line x1="221" y1="158" x2="241" y2="158"></line>
+                <rect x="215" y="112" width="32" height="26" fill="#DCE1FF"></rect>
+                <line x1="215" y1="126" x2="247" y2="126" stroke-width="2.5"></line>
+              </g>
+              <!-- Shared queue -->
+              <g stroke="#006A69" stroke-width="1.5">
+                <line x1="307" y1="98" x2="307" y2="156"></line><line x1="297" y1="98" x2="317" y2="98"></line><line x1="297" y1="156" x2="317" y2="156"></line>
+                <rect x="291" y="112" width="32" height="26" fill="#CCFBF1"></rect>
+                <line x1="291" y1="125" x2="323" y2="125" stroke-width="2.5"></line>
+              </g>
+              <!-- Dynamic lanes -->
+              <g stroke="#006E2D" stroke-width="1.5">
+                <line x1="383" y1="110" x2="383" y2="162"></line><line x1="373" y1="110" x2="393" y2="110"></line><line x1="373" y1="162" x2="393" y2="162"></line>
+                <rect x="367" y="122" width="32" height="24" fill="#DCFCE7"></rect>
+                <line x1="367" y1="134" x2="399" y2="134" stroke-width="2.5"></line>
+              </g>
+              <!-- Stress +25% -->
+              <g stroke="#DC2626" stroke-width="1.5">
+                <line x1="459" y1="24" x2="459" y2="116"></line><line x1="449" y1="24" x2="469" y2="24"></line><line x1="449" y1="116" x2="469" y2="116"></line>
+                <rect x="443" y="42" width="32" height="46" fill="#FEE2E2"></rect>
+                <line x1="443" y1="64" x2="475" y2="64" stroke-width="2.5"></line>
+              </g>
+
+              <g font-family="Inter, sans-serif" font-size="10" fill="#475569" text-anchor="middle">
+                <text x="79" y="194">Baseline</text>
+                <text x="155" y="194">+2 cnt</text>
+                <text x="231" y="194">+4 cnt</text>
+                <text x="307" y="194">Shared Q</text>
+                <text x="383" y="194">Dynamic</text>
+                <text x="459" y="194">Stress +25%</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Row 4: Heatmap of Average Wait for Counters (rows) vs Lanes (columns) (12 cols) -->
+        <section class="col-span-12 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-4">
+          <header class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Staffing sensitivity heatmap: average total wait (min)</h2>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Check-in counters (rows) vs. security lanes (columns) • Target ≤ 12.0 min total wait</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+                <span class="w-3 h-3 rounded-sm bg-light-success-container border border-light-outline-variant inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">&lt; 10 min</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+                <span class="w-3 h-3 rounded-sm bg-light-warning-container border border-light-outline-variant inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">10–16 min</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant">
+                <span class="w-3 h-3 rounded-sm bg-light-error-container border border-light-outline-variant inline-block" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm">&gt; 16 min</span>
+              </span>
+            </div>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-center border-separate border-spacing-2">
+              <thead>
+                <tr>
+                  <th class="py-2 px-3 text-left font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Counters \ Lanes</th>
+                  <th class="py-2 px-3 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">4 lanes</th>
+                  <th class="py-2 px-3 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">6 lanes (base)</th>
+                  <th class="py-2 px-3 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">8 lanes</th>
+                  <th class="py-2 px-3 font-label text-label-md text-light-on-surface" data-design-text-token="label-md">10 lanes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="py-3 px-3 text-left font-label text-label-md text-light-on-surface" data-design-text-token="label-md">16 counters</td>
+                  <td class="py-3 px-4 rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">29.4 min</td>
+                  <td class="py-3 px-4 rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">19.8 min</td>
+                  <td class="py-3 px-4 rounded bg-light-warning-container text-light-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">14.2 min</td>
+                  <td class="py-3 px-4 rounded bg-light-warning-container text-light-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">12.6 min</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 text-left font-label text-label-md text-light-on-surface" data-design-text-token="label-md">20 counters (base)</td>
+                  <td class="py-3 px-4 rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">24.6 min</td>
+                  <td class="py-3 px-4 rounded bg-light-warning-container text-light-on-warning-container font-mono text-mono-sm tabular-nums border-2 border-light-primary" data-design-text-token="mono-sm">15.3 min</td>
+                  <td class="py-3 px-4 rounded bg-light-success-container text-light-on-success-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">9.8 min</td>
+                  <td class="py-3 px-4 rounded bg-light-success-container text-light-on-success-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">8.5 min</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 text-left font-label text-label-md text-light-on-surface" data-design-text-token="label-md">24 counters</td>
+                  <td class="py-3 px-4 rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">21.9 min</td>
+                  <td class="py-3 px-4 rounded bg-light-warning-container text-light-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">13.0 min</td>
+                  <td class="py-3 px-4 rounded bg-light-success-container text-light-on-success-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">7.9 min</td>
+                  <td class="py-3 px-4 rounded bg-light-success-container text-light-on-success-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6.4 min</td>
+                </tr>
+                <tr>
+                  <td class="py-3 px-3 text-left font-label text-label-md text-light-on-surface" data-design-text-token="label-md">28 counters</td>
+                  <td class="py-3 px-4 rounded bg-light-error-container text-light-on-error-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">20.8 min</td>
+                  <td class="py-3 px-4 rounded bg-light-warning-container text-light-on-warning-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">11.9 min</td>
+                  <td class="py-3 px-4 rounded bg-light-success-container text-light-on-success-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">6.8 min</td>
+                  <td class="py-3 px-4 rounded bg-light-success-container text-light-on-success-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">5.3 min</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+
+</body></html>

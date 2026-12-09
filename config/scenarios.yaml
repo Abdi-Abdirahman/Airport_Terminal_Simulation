@@ -1,0 +1,24 @@
+# Each scenario changes the baseline. Fields: label, counters_delta, lanes_delta, queue_layout, dynamic, demand_multiplier
+scenarios:
+  baseline:
+    label: "Baseline"
+  plus_counters_small:
+    label: "+10 counters"
+    counters_delta: 10
+  plus_counters_large:
+    label: "+20 counters"
+    counters_delta: 20
+  shared_queue:
+    label: "Single shared queue"
+    queue_layout: shared
+  dynamic_lanes:
+    label: "Dynamic security lanes"
+    dynamic: true
+  stress_25:
+    label: "Peak-day stress +25%"
+    demand_multiplier: 1.25
+
+# Staffing sensitivity grid (heatmap) and recommendation search space
+grid:
+  counters_delta: [-20, 0, 10, 20]
+  lanes_delta: [-4, 0, 2, 4]

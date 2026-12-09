@@ -1,0 +1,540 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Diagram — AirportSim</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent-teal': '#0EA5A4',
+        'warning-amber': '#F59E0B',
+        'danger-red': '#DC2626',
+        'success-green': '#16A34A',
+        'sidebar-navy': '#0F172A',
+        'on-sidebar-navy': '#F8FAFC',
+        'sidebar-navy-hover': '#1E293B',
+        'sidebar-navy-muted': '#94A3B8',
+        'light-primary': '#1E3A8A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DCE1FF',
+        'light-on-primary-container': '#05297A',
+        'light-secondary': '#006A69',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#00504F',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#93000B',
+        'light-warning': '#855300',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#472A00',
+        'light-success': '#006E2D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCFCE7',
+        'light-on-success-container': '#002109',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F8FAFC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .card-elevation {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Left Dark-Navy Sidebar -->
+    <aside class="w-64 shrink-0 min-h-[1024px] bg-sidebar-navy text-on-sidebar-navy flex flex-col justify-between border-r border-sidebar-navy-hover" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center gap-3 border-b border-sidebar-navy-hover">
+          <div class="w-9 h-9 rounded bg-light-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-on-sidebar-navy text-headline-md" aria-hidden="true">flight_takeoff</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-title text-title-md text-on-sidebar-navy" data-design-text-token="title-md">AirportSim</span>
+            <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal DES v2.4</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation (8 items) -->
+        <nav aria-label="Primary navigation" class="p-3 flex flex-col gap-1">
+          <a href="#overview" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="#data-inputs" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Data &amp; Inputs</span>
+          </a>
+          <a href="#model-diagram" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Model Diagram</span>
+          </a>
+          <a href="#run-simulation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg">Run Simulation</span>
+          </a>
+          <a href="#validation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-lg">Validation</span>
+          </a>
+          <a href="#scenario-comparison" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Scenario Comparison</span>
+          </a>
+          <a href="#recommendation" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg">Recommendation</span>
+          </a>
+          <a href="#help-about" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">help</span>
+            <span data-design-text-token="label-lg">Help / About</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Study Context -->
+      <div class="p-4 m-3 rounded-md bg-sidebar-navy-hover flex flex-col gap-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Operating Window</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">04:00–24:00</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Replications</span>
+          <span class="font-mono text-mono-sm text-on-sidebar-navy tabular-nums" data-design-text-token="mono-sm">n = 30</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-sidebar-navy-muted" data-design-text-token="label-sm">Terminal Scope</span>
+          <span class="font-label text-label-sm text-on-sidebar-navy" data-design-text-token="label-sm">Outbound</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Sticky Top Bar -->
+      <header class="h-16 sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Model Diagram</h1>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-md" data-design-text-token="label-md">
+            Outbound Terminal • 04:00–24:00
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- COMPONENT: select-native -->
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="inline-flex items-center gap-2.5">
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Scenario</span>
+            <select id="scenario-selector" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md py-1.5 pl-3 pr-9 focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option value="baseline" selected data-design-text-token="body-md">Baseline (20 counters / 6 lanes)</option>
+              <option value="plus-two-lanes" data-design-text-token="body-md">What-if A: +2 Security Lanes (20 / 8)</option>
+              <option value="balanced" data-design-text-token="body-md">What-if B: Balanced Staffing (24 / 7)</option>
+            </select>
+          </label>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button id="run-simulation-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span data-design-text-token="label-lg">Run simulation</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main 12-Column Grid Content -->
+      <main class="p-6 grid grid-cols-12 gap-6">
+
+        <!-- Left (8 cols): Activity Cycle Diagram + Legend -->
+        <section class="col-span-8 flex flex-col gap-6">
+          <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col gap-5">
+            <header class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Activity Cycle Diagram (ACD)</h2>
+                <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Click any activity circle to inspect its start condition, distribution, and end action</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <button id="btn-export-png" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">image</span>
+                  <span data-design-text-token="label-md">Export PNG</span>
+                </button>
+                <button id="btn-export-graphviz" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">code</span>
+                  <span data-design-text-token="label-md">Export Graphviz</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Interactive SVG Activity Cycle Diagram -->
+            <div class="w-full rounded-md bg-light-surface border border-light-outline-variant p-4">
+              <svg viewBox="0 0 760 360" class="w-full h-auto" role="img" aria-label="Activity Cycle Diagram for outbound airport passenger terminal">
+                <defs>
+                  <marker id="arrow-pax" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A8A"></path>
+                  </marker>
+                  <marker id="arrow-res" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#0EA5A4"></path>
+                  </marker>
+                </defs>
+
+                <!-- Section Label: Passenger Cycle -->
+                <text x="16" y="24" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#475569">PASSENGER CYCLE (ENTITIES)</text>
+
+                <!-- Passenger Cycle Arrows -->
+                <g fill="none" stroke="#1E3A8A" stroke-width="2" marker-end="url(#arrow-pax)">
+                  <line x1="86" y1="95" x2="112" y2="95"></line>
+                  <line x1="172" y1="95" x2="198" y2="95"></line>
+                  <line x1="292" y1="95" x2="318" y2="95"></line>
+                  <line x1="382" y1="95" x2="408" y2="95"></line>
+                  <line x1="502" y1="95" x2="528" y2="95"></line>
+                  <line x1="592" y1="95" x2="618" y2="95"></line>
+                  <line x1="696" y1="95" x2="714" y2="95"></line>
+                </g>
+                <!-- Return path from Board back to Outside (closed passenger cycle) -->
+                <path d="M 744 65 L 744 36 L 46 36 L 46 66" fill="none" stroke="#1E3A8A" stroke-width="1.5" stroke-dasharray="4,4" marker-end="url(#arrow-pax)" opacity="0.5"></path>
+
+                <!-- Queue 1: Outside (Rectangle) -->
+                <g>
+                  <rect x="12" y="70" width="74" height="50" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"></rect>
+                  <text x="49" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Outside</text>
+                </g>
+
+                <!-- Activity 1: Arrive (Circle) -->
+                <g class="acd-activity cursor-pointer" data-activity="arrive" role="button" tabindex="0" aria-label="Select Arrive activity">
+                  <circle cx="142" cy="95" r="28" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"></circle>
+                  <text x="142" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Arrive</text>
+                </g>
+
+                <!-- Queue 2: Check-in queue (Rectangle) -->
+                <g>
+                  <rect x="200" y="70" width="92" height="50" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"></rect>
+                  <text x="246" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Check-in</text>
+                  <text x="246" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">queue</text>
+                </g>
+
+                <!-- Activity 2: Check-in (Circle - Selected by default) -->
+                <g class="acd-activity cursor-pointer" data-activity="checkin" role="button" tabindex="0" aria-label="Select Check-in activity">
+                  <circle cx="350" cy="95" r="30" fill="#DCE1FF" stroke="#1E3A8A" stroke-width="3"></circle>
+                  <text x="350" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#05297A">Check-in</text>
+                </g>
+
+                <!-- Queue 3: Security queue (Rectangle) -->
+                <g>
+                  <rect x="410" y="70" width="92" height="50" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"></rect>
+                  <text x="456" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">Security</text>
+                  <text x="456" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#0F172A">queue</text>
+                </g>
+
+                <!-- Activity 3: Screening (Circle) -->
+                <g class="acd-activity cursor-pointer" data-activity="screening" role="button" tabindex="0" aria-label="Select Screening activity">
+                  <circle cx="560" cy="95" r="30" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"></circle>
+                  <text x="560" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Screening</text>
+                </g>
+
+                <!-- Queue 4: Gate area (Rectangle) -->
+                <g>
+                  <rect x="620" y="70" width="76" height="50" rx="6" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"></rect>
+                  <text x="658" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Gate area</text>
+                </g>
+
+                <!-- Activity 4: Board (Circle) -->
+                <g class="acd-activity cursor-pointer" data-activity="board" role="button" tabindex="0" aria-label="Select Board activity">
+                  <circle cx="744" cy="95" r="26" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"></circle>
+                  <text x="744" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#0F172A">Board</text>
+                </g>
+
+                <!-- Section Label: Resource Cycles -->
+                <text x="16" y="218" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#006A69">RESOURCE CYCLES (SERVERS)</text>
+
+                <!-- Resource Cycle 1: Counter idle <-> Check-in -->
+                <g fill="none" stroke="#0EA5A4" stroke-width="2" marker-end="url(#arrow-res)">
+                  <!-- Acquire up -->
+                  <path d="M 336 250 L 336 128"></path>
+                  <!-- Release down -->
+                  <path d="M 364 128 L 364 250"></path>
+                </g>
+                <text x="328" y="192" text-anchor="end" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#006A69">Acquire</text>
+                <text x="372" y="192" text-anchor="start" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#006A69">Release</text>
+                <g>
+                  <rect x="294" y="254" width="112" height="54" rx="6" fill="#CCFBF1" stroke="#0EA5A4" stroke-width="2"></rect>
+                  <text x="350" y="278" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#00504F">Counter idle</text>
+                  <text x="350" y="295" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#00504F">n = 20</text>
+                </g>
+
+                <!-- Resource Cycle 2: Lane idle <-> Screening -->
+                <g fill="none" stroke="#0EA5A4" stroke-width="2" marker-end="url(#arrow-res)">
+                  <!-- Acquire up -->
+                  <path d="M 546 250 L 546 128"></path>
+                  <!-- Release down -->
+                  <path d="M 574 128 L 574 250"></path>
+                </g>
+                <text x="538" y="192" text-anchor="end" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#006A69">Acquire</text>
+                <text x="582" y="192" text-anchor="start" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#006A69">Release</text>
+                <g>
+                  <rect x="504" y="254" width="112" height="54" rx="6" fill="#CCFBF1" stroke="#0EA5A4" stroke-width="2"></rect>
+                  <text x="560" y="278" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#00504F">Lane idle</text>
+                  <text x="560" y="295" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#00504F">n = 6</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Legend Card Strip -->
+            <div class="pt-2 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-6">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-4 rounded-sm border-2 border-light-primary bg-light-surface-container-lowest inline-block" aria-hidden="true"></span>
+                  <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Queue / Passive state</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded-full border-2 border-light-primary bg-light-surface-container-lowest inline-block" aria-hidden="true"></span>
+                  <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Activity / Timed event</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-0.5 bg-light-primary inline-block" aria-hidden="true"></span>
+                  <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Passenger flow</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-5 h-0.5 bg-accent-teal inline-block" aria-hidden="true"></span>
+                  <span class="font-body text-body-sm text-light-on-surface" data-design-text-token="body-sm">Resource acquire / release</span>
+                </div>
+              </div>
+              <span id="export-feedback" class="font-mono text-mono-sm text-light-secondary hidden" data-design-text-token="mono-sm"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right (4 cols): Selected Activity Inspector Panel -->
+        <aside aria-label="Selected activity details" class="col-span-4 bg-light-surface-container-lowest rounded-md border border-light-outline-variant p-6 card-elevation flex flex-col justify-between gap-6">
+          <div class="flex flex-col gap-5">
+            <header class="flex items-start justify-between gap-3 border-b border-light-outline-variant pb-4">
+              <div>
+                <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="label-sm">Selected activity</span>
+                <h2 id="inspector-title" class="font-headline text-headline-md text-light-on-surface mt-1" data-design-text-token="headline-md">Check-in</h2>
+              </div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+            </header>
+
+            <!-- Quick Activity Switcher -->
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-select-activity="arrive" class="px-3 py-1 rounded-full border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low">Arrive</button>
+              <button type="button" data-select-activity="checkin" class="px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Check-in</button>
+              <button type="button" data-select-activity="screening" class="px-3 py-1 rounded-full border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low">Screening</button>
+              <button type="button" data-select-activity="board" class="px-3 py-1 rounded-full border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low">Board</button>
+            </div>
+
+            <!-- Activity Specification Fields -->
+            <div class="flex flex-col gap-4">
+              <div class="p-4 rounded-md bg-light-surface border border-light-outline-variant flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Start condition</span>
+                <p id="inspector-start" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                  Check-in queue ≥ 1 passenger AND Counter idle ≥ 1 counter
+                </p>
+              </div>
+
+              <div class="p-4 rounded-md bg-light-surface border border-light-outline-variant flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Duration distribution</span>
+                <p id="inspector-duration" class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm">
+                  Lognormal(μ=1.32, σ=0.48) min • Mean 4.2 min
+                </p>
+              </div>
+
+              <div class="p-4 rounded-md bg-light-surface border border-light-outline-variant flex flex-col gap-1.5">
+                <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">End action</span>
+                <p id="inspector-end" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">
+                  Release 1 counter to Counter idle; route passenger to Security queue after walking delay.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded bg-light-primary-container text-light-on-primary-container flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+            <p class="font-body text-body-sm" data-design-text-token="body-sm">
+              Three-phase DES engine scans B-events (timed completions) then C-events (conditional starts) at each clock advance.
+            </p>
+          </div>
+        </aside>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var activities = {
+        'arrive': {
+          title: 'Arrive',
+          start: 'Scheduled flight departure wave minus Beta(3.2, 4.1) arrival lead time.',
+          duration: 'NHPP Poisson(λ(t)) • Peak 1,020 pax / 15 min',
+          end: 'Route 62% of passengers to Check-in queue and 38% (kiosk/online) directly to Security queue.'
+        },
+        'checkin': {
+          title: 'Check-in',
+          start: 'Check-in queue ≥ 1 passenger AND Counter idle ≥ 1 counter',
+          duration: 'Lognormal(μ=1.32, σ=0.48) min • Mean 4.2 min',
+          end: 'Release 1 counter to Counter idle; route passenger to Security queue after walking delay.'
+        },
+        'screening': {
+          title: 'Screening',
+          start: 'Security queue ≥ 1 passenger AND Lane idle ≥ 1 lane',
+          duration: 'Lognormal(μ=0.88, σ=0.42) min • Mean 2.6 min',
+          end: 'Release 1 lane to Lane idle; route passenger to Gate area.'
+        },
+        'board': {
+          title: 'Board',
+          start: 'Gate area ≥ 1 passenger AND Flight boarding window open (STD − 35 min)',
+          duration: 'Uniform(0.8, 1.4) min per passenger group',
+          end: 'Record total system time (curb to gate) and depart terminal to Outside.'
+        }
+      };
+
+      var titleEl = document.getElementById('inspector-title');
+      var startEl = document.getElementById('inspector-start');
+      var durEl = document.getElementById('inspector-duration');
+      var endEl = document.getElementById('inspector-end');
+      var feedbackEl = document.getElementById('export-feedback');
+
+      function selectActivity(key) {
+        var data = activities[key];
+        if (!data) return;
+        titleEl.textContent = data.title;
+        startEl.textContent = data.start;
+        durEl.textContent = data.duration;
+        endEl.textContent = data.end;
+
+        document.querySelectorAll('.acd-activity').forEach(function (node) {
+          var circle = node.querySelector('circle');
+          var text = node.querySelector('text');
+          if (node.getAttribute('data-activity') === key) {
+            circle.setAttribute('fill', '#DCE1FF');
+            circle.setAttribute('stroke-width', '3');
+            text.setAttribute('fill', '#05297A');
+          } else {
+            circle.setAttribute('fill', '#FFFFFF');
+            circle.setAttribute('stroke-width', '2');
+            text.setAttribute('fill', '#0F172A');
+          }
+        });
+
+        document.querySelectorAll('[data-select-activity]').forEach(function (btn) {
+          if (btn.getAttribute('data-select-activity') === key) {
+            btn.className = 'px-3 py-1 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm';
+          } else {
+            btn.className = 'px-3 py-1 rounded-full border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-container-low';
+          }
+        });
+      }
+
+      document.querySelectorAll('.acd-activity').forEach(function (node) {
+        node.addEventListener('click', function () {
+          selectActivity(node.getAttribute('data-activity'));
+        });
+      });
+
+      document.querySelectorAll('[data-select-activity]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectActivity(btn.getAttribute('data-select-activity'));
+        });
+      });
+
+      var pngBtn = document.getElementById('btn-export-png');
+      var gvBtn = document.getElementById('btn-export-graphviz');
+      if (pngBtn && feedbackEl) {
+        pngBtn.addEventListener('click', function () {
+          feedbackEl.textContent = 'PNG diagram ready (1520×720)';
+          feedbackEl.classList.remove('hidden');
+        });
+      }
+      if (gvBtn && feedbackEl) {
+        gvBtn.addEventListener('click', function () {
+          feedbackEl.textContent = 'Graphviz DOT specification generated';
+          feedbackEl.classList.remove('hidden');
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

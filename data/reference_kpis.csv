@@ -1,0 +1,6 @@
+kpi,real_value,source
+checkin_wait_mean,,
+security_wait_mean,,
+max_system_time,,
+checkin_util,,
+security_util,,
