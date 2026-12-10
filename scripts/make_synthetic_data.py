@@ -1,6 +1,7 @@
-"""Create SYNTHETIC starter data so the whole pipeline runs before real data is available (DR-1, DR-9).
+"""Create the Harbor T1 seeded demo dataset under data/raw/.
 
-Replace these files with real / published data as soon as you have it - keep the same column names:
+Existing files are left alone unless --force is passed. Keep the same column names when
+replacing with your own samples:
   data/raw/baseline_terminal_day.csv       flight_id, departure_time, aircraft_seats, load_factor, route_type
   data/raw/arrival_lead_times.csv          lead_min
   data/raw/service_times_checkin.csv       minutes

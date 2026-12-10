@@ -1,6 +1,6 @@
 kpi,real_value,source
-checkin_wait_mean,,
-security_wait_mean,,
-max_system_time,,
-checkin_util,,
-security_util,,
+checkin_wait_mean,5.0,demo_baseline
+security_wait_mean,10.9,demo_baseline
+max_system_time,105.0,demo_baseline
+checkin_util,57.5,demo_baseline
+security_util,70.3,demo_baseline

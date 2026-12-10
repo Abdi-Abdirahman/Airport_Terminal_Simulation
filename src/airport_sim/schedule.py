@@ -12,7 +12,7 @@ ROUTE_TYPES = {"Domestic", "International"}
 
 
 def generate_synthetic_schedule(n_flights: int = 320, seed: int = 2026) -> pd.DataFrame:
-    """A made-up operating day with three departure banks. SYNTHETIC - replace with real data (DR-1)."""
+    """Harbor T1 seeded demo day with three departure banks. Replace with your schedule CSV to recalibrate."""
     rng = np.random.default_rng(seed)
     n_uniform = int(n_flights * 0.35)
     n_bank = n_flights - n_uniform

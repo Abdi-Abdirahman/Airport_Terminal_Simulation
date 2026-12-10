@@ -33,10 +33,15 @@ def _ticks(fig, start_min: int, end_min: int, step_h: int = 2):
 
 
 # -- context chips -------------------------------------------------------------------------------------
+profile = common.terminal_profile()
 st.markdown(
-    f'{theme.chip(f"{n_flights:.0f} outbound flights", "info")} {theme.chip(f"~{k.pax.mean():,.0f} passengers", "info")} '
-    f'{theme.chip(f"{cfg.checkin_counters} check-in counters", "neutral")} {theme.chip(f"{cfg.security_lanes} security lanes" + (" + dynamic" if cfg.dynamic.enabled else ""), "neutral")} '
-    f'{theme.chip(f"{res.n_reps} replications - 95% CI", "success")}', unsafe_allow_html=True)
+    f'{theme.chip(profile["short_name"], "info")} {theme.chip(f"{n_flights:.0f} outbound flights", "info")} '
+    f'{theme.chip(f"~{k.pax.mean():,.0f} passengers", "info")} '
+    f'{theme.chip(f"{cfg.checkin_counters} check-in counters", "neutral")} '
+    f'{theme.chip(f"{cfg.security_lanes} security lanes" + (" + dynamic" if cfg.dynamic.enabled else ""), "neutral")} '
+    f'{theme.chip(f"{res.n_reps} replications · 95% CI", "success")}',
+    unsafe_allow_html=True,
+)
 st.write("")
 
 # -- KPI row -------------------------------------------------------------------------------------------
@@ -85,13 +90,20 @@ with right:
         qm = q_series.mean(axis=0)
         t_peak = min_to_hhmm(res.queue_t[int(qm.argmax())])
         name = "Security" if bott_sec else "Check-in"
-        theme.callout(f"{name} is the busiest stage ({max(sec_u.mean, ci_u.mean):.0f}% utilization). Its mean queue peaks near {qm.max():.0f} passengers around {t_peak}. "
-                      "Compare options on the Scenario Comparison page.", "info")
+        peak_h = int(res.queue_t[int(qm.argmax())] // 60)
+        bank = "morning departure bank" if 5 <= peak_h <= 9 else "midday bank" if 10 <= peak_h <= 15 else "evening departure bank" if 16 <= peak_h <= 21 else "operating day"
+        theme.insight(
+            f"<strong>Ops insight — {name} bottleneck.</strong> "
+            f"{name} runs at {max(sec_u.mean, ci_u.mean):.0f}% utilization; the mean queue peaks near "
+            f"<strong>{qm.max():.0f}</strong> passengers around <strong>{t_peak}</strong> "
+            f"({bank}). Compare staffing and layout options on Scenario Comparison."
+        )
 
 # -- row 3: arrivals + queues ---------------------------------------------------------------------------
 c1, c2 = st.columns(2)
 with c1:
-    with theme.card("ov_arr", "Passenger arrivals per 15 minutes", "Arrival process driven by the flight schedule (bars: departures)"):
+    with theme.card("ov_arr", "Passenger arrivals per 15 minutes",
+                    "Arrival process driven by the flight schedule (bars: departures). Morning banks drive the early security spike."):
         t = (cfg.start_min + 15 * np.arange(res.arrivals15.shape[1])) / 60
         fig = make_subplots(specs=[[{"secondary_y": True}]])
         fig.add_trace(go.Scatter(x=t, y=res.arrivals15.mean(0), name="Passenger arrivals", line=dict(color=theme.PRIMARY, width=2.5), fill="tozeroy",

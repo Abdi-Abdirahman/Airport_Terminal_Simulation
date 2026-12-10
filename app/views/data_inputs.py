@@ -60,7 +60,7 @@ with tab_sched:
 with tab_arr:
     path = RAW / "arrival_lead_times.csv"
     if not path.exists():
-        theme.callout("data/raw/arrival_lead_times.csv not found. Run  python scripts/make_synthetic_data.py  or add your own data (column: lead_min).", "warning")
+        theme.callout("data/raw/arrival_lead_times.csv not found. Run  python scripts/make_synthetic_data.py  or add your own sample (column: lead_min).", "warning")
     else:
         data = pd.read_csv(path)["lead_min"].to_numpy()
         fit = fit_scaled_beta(data, cfg.lead_low, cfg.lead_high)
@@ -129,13 +129,28 @@ with tab_svc:
             theme.callout(msg + (" They differ: update the config before running experiments." if drift else " They agree."), "warning" if drift else "success")
     st.caption("KS p-values computed with parameters estimated from the same data are optimistic; judge the fit together with the Q-Q plot.")
 
-# ---------------------------------------------------------------- provenance
-with theme.card("di_prov", "Simulation input parameters & provenance", "Every model input is tagged by data source (DR-8)"):
+# ---------------------------------------------------------------- data assets + provenance
+with theme.card("di_assets", "Demo data assets", "Seeded files under data/raw — swap CSVs (same columns) to recalibrate"):
+    asset_rows = []
+    for name, role, col in (
+        ("baseline_terminal_day.csv", "Outbound flight schedule", None),
+        ("arrival_lead_times.csv", "Minutes-before-departure arrivals", "lead_min"),
+        ("service_times_checkin.csv", "Check-in counter service times", "minutes"),
+        ("service_times_security.csv", "Security screening service times", "minutes"),
+    ):
+        path = RAW / name
+        if path.exists():
+            df = pd.read_csv(path)
+            asset_rows.append({"File": name, "Role": role, "Rows": f"{len(df):,}", "Status": "Loaded"})
+        else:
+            asset_rows.append({"File": name, "Role": role, "Rows": "—", "Status": "Missing"})
+    common.show_df(pd.DataFrame(asset_rows))
+    theme.callout("Demo dataset: seeded samples in data/raw. Swap CSVs to recalibrate the model to your terminal.", "info")
+
+with theme.card("di_prov", "Simulation input parameters & provenance", "Every model input is tagged by data source"):
     rows = load_raw_config()["provenance"]
     html = "<table style='width:100%;border-collapse:collapse;font-size:13.5px'><tr style='text-align:left;color:#475569'><th>Parameter</th><th>Value / distribution</th><th>Notes</th><th>Source</th></tr>"
     for r in rows:
         html += (f"<tr style='border-top:1px solid #E2E8F0'><td style='padding:8px 4px'><b>{theme.esc(r['parameter'])}</b></td><td>{theme.esc(r['value'])}</td>"
                  f"<td style='color:#475569'>{theme.esc(r['notes'])}</td><td>{theme.badge(r['source'], '')}</td></tr>")
     st.markdown(html + "</table>", unsafe_allow_html=True)
-    if any(r["source"] == "Synthetic" for r in rows):
-        theme.callout("Part of the data is SYNTHETIC starter data. Replace it with real or published data and update this table (config/baseline.yaml > provenance).", "warning")

@@ -1,4 +1,4 @@
-"""Validation: simulated KPIs vs real KPIs (reference paper or measurements)."""
+"""Validation: simulated KPIs vs reference / demo-baseline targets."""
 import io
 
 import numpy as np
@@ -16,26 +16,28 @@ common.stale_notice(res)
 cfg = res.cfg
 
 ref_path = V.REFERENCE_FILE
-with st.expander("Reference values (real KPIs)", expanded=V.load_reference() is None):
-    st.write("Fill `data/reference_kpis.csv` with the real values from your reference paper, or upload a CSV here "
-             "(columns: kpi, real_value, source). See data/reference_kpis.README.md for the KPI keys.")
+with st.expander("Reference KPI targets", expanded=V.load_reference() is None):
+    st.write("Bundled `data/reference_kpis.csv` holds **demo baseline** targets for Harbor T1. "
+             "Upload your own CSV (columns: kpi, real_value, source) to compare against site measurements or published figures. "
+             "See data/reference_kpis.README.md for keys.")
     up = st.file_uploader("Upload reference KPI CSV", type="csv", key="ref_upload")
 reference = V.load_reference(io.BytesIO(up.getvalue())) if up is not None else V.load_reference()
-tol = st.slider("Tolerance (relative error, %)", 1, 30, 10, key="val_tol", help="Decide this BEFORE looking at the results and justify it in the report.")
+tol = st.slider("Tolerance (relative error, %)", 1, 30, 10, key="val_tol",
+                help="Set the acceptance band before reviewing Pass/Fail status.")
 table = V.compare(res.kpis, reference, tol)
 
 with theme.card("va_summary"):
     if reference is None:
-        theme.callout("No real reference values loaded yet, so nothing can be validated. The table below shows the simulated side only; "
-                      "every status is 'Pending'. Add real values to data/reference_kpis.csv.", "warning")
+        theme.callout("No reference values loaded yet. The table shows the simulated side only; "
+                      "every status is Pending. Add targets to data/reference_kpis.csv.", "warning")
     else:
         passed = int((table["Status"] == "Pass").sum())
         total = int(table["Status"].isin(["Pass", "Fail"]).sum())
         worst = table["Rel. error %"].max()
         theme.callout(f"{passed} of {total} KPIs within the +/-{tol}% tolerance. Max relative error: {worst:.1f}%. "
-                      f"Compared against {len(reference)} real value(s) with {res.n_reps} replications of scenario '{res.label}'.",
+                      f"Compared against {len(reference)} reference value(s) with {res.n_reps} replications of scenario '{res.label}'.",
                       "success" if passed == total else "warning")
-    st.markdown('<div class="card-title">Empirical benchmark vs. simulation validation</div>'
+    st.markdown('<div class="card-title">Reference targets vs. simulation</div>'
                 '<div class="card-sub">Statistical comparison across independent replications (95% CI of the simulated mean)</div>', unsafe_allow_html=True)
     view = table.copy()
     view["95% CI"] = [f"{a:.1f}-{b:.1f}" for a, b in zip(view["CI low"], view["CI high"])]
@@ -70,24 +72,24 @@ with c1:
         fig.update_xaxes(title="Hour of day")
         common.show_plot(theme.style_fig(fig, 320))
         if real_hourly is None:
-            st.caption("Add data/reference_hourly.csv (columns: hour, security_wait) to overlay the real curve.")
+            st.caption("Optional: add data/reference_hourly.csv (columns: hour, security_wait) to overlay a reference curve.")
 with c2:
-    with theme.card("va_scatter", "Real vs simulated", "Hourly parity against the diagonal y = x"):
+    with theme.card("va_scatter", "Reference vs simulated", "Hourly parity against the diagonal y = x"):
         if real_hourly is not None and {"hour", "security_wait"}.issubset(real_hourly.columns):
             merged = pd.DataFrame({"hour": hours, "sim": m}).merge(real_hourly, on="hour")
             lim = [0, float(max(merged["sim"].max(), merged["security_wait"].max())) * 1.1]
             fig = go.Figure(go.Scatter(x=merged["security_wait"], y=merged["sim"], mode="markers", marker=dict(size=9, color=theme.PRIMARY), name="Hours"))
             fig.add_trace(go.Scatter(x=lim, y=lim, mode="lines", line=dict(color=theme.RED, dash="dash"), name="y = x"))
-            fig.update_xaxes(title="Real value (min)")
+            fig.update_xaxes(title="Reference value (min)")
             fig.update_yaxes(title="Simulated (min)")
             common.show_plot(theme.style_fig(fig, 320, legend=False))
         else:
-            theme.callout("Needs hourly real values (data/reference_hourly.csv). Without them there is nothing to compare against.", "info")
+            theme.callout("Optional hourly overlay needs data/reference_hourly.csv. Day-level KPIs above still validate without it.", "info")
 
 with st.expander("Calibration change log", expanded=False):
     log = V.load_calibration_log()
     if log.empty:
-        st.write("No entries yet. Every time you change the model or inputs to improve the match with real data, add a row to "
-                 "`data/calibration_log.csv` (date, version, change, effect). Required by FR-31.")
+        st.write("No entries yet. When you change the model or inputs to improve the match with reference targets, add a row to "
+                 "`data/calibration_log.csv` (date, version, change, effect).")
     else:
         common.show_df(log)
