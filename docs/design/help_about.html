@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Help / About — AirportSim</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'sidebar-navy': '#0F172A',
+          'on-sidebar-navy': '#F8FAFC',
+          'sidebar-navy-hover': '#1E293B',
+          'sidebar-navy-muted': '#94A3B8',
+          'light-primary': '#1E3A8A',
+          'light-on-primary': '#FFFFFF',
+          'light-background': '#F8FAFC',
+          'light-on-surface': '#0F172A',
+          'light-on-surface-variant': '#475569',
+          'light-outline-variant': '#E2E8F0',
+          'light-surface-container-lowest': '#FFFFFF',
+        },
+        borderRadius: { DEFAULT: '8px', md: '12px' },
+        fontFamily: {
+          title: ['Inter', 'sans-serif'],
+          headline: ['Inter', 'sans-serif'],
+          label: ['Inter', 'sans-serif'],
+          body: ['Inter', 'sans-serif'],
+        },
+      },
+    },
+  };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { vertical-align: middle; }
+    .card-elevation { box-shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04); }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-surface font-body">
+  <div class="flex min-h-screen">
+    <aside class="w-64 shrink-0 bg-sidebar-navy text-on-sidebar-navy flex flex-col justify-between border-r border-sidebar-navy-hover">
+      <div>
+        <div class="h-16 px-5 flex items-center gap-3 border-b border-sidebar-navy-hover">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">flight_takeoff</span>
+          <div class="flex flex-col">
+            <span class="font-title font-semibold text-[16px]">AirportSim</span>
+            <span class="text-[11px] text-sidebar-navy-muted">Harbor T1 · Design</span>
+          </div>
+        </div>
+        <nav aria-label="Primary navigation" class="p-3 flex flex-col gap-1">
+          <a href="overview.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg">Overview</span>
+          </a>
+          <a href="data_input.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Data &amp; Inputs</span>
+          </a>
+          <a href="model_diagram.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">account_tree</span>
+            <span data-design-text-token="label-lg">Model Diagram</span>
+          </a>
+          <a href="run_simulation.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg">Run Simulation</span>
+          </a>
+          <a href="validation.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-lg">Validation</span>
+          </a>
+          <a href="scenario.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">compare_arrows</span>
+            <span data-design-text-token="label-lg">Scenario Comparison</span>
+          </a>
+          <a href="recommendation.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-sidebar-navy-muted hover:bg-sidebar-navy-hover hover:text-on-sidebar-navy font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg">Recommendation</span>
+          </a>
+          <a href="help_about.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+            <span data-design-text-token="label-lg">Help / About</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-4 m-3 rounded-md bg-sidebar-navy-hover flex flex-col gap-1.5 text-[11px]">
+        <div class="flex justify-between"><span class="text-sidebar-navy-muted">Operating Window</span><span>04:00–24:00</span></div>
+        <div class="flex justify-between"><span class="text-sidebar-navy-muted">Replications</span><span>n = 30</span></div>
+        <div class="flex justify-between"><span class="text-sidebar-navy-muted">Terminal Scope</span><span>Outbound</span></div>
+      </div>
+    </aside>
+    <main class="flex-1 p-8 max-w-5xl">
+      <h1 class="font-headline text-[20px] font-semibold mb-2">Help / About</h1>
+      <p class="text-light-on-surface-variant text-[14px] mb-6">Design prototype for Harbor International Terminal 1 — outbound passenger flow.</p>
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 card-elevation space-y-4">
+        <h2 class="font-semibold text-[16px]">How to browse this prototype</h2>
+        <ol class="list-decimal pl-5 text-[14px] space-y-2 text-light-on-surface-variant">
+          <li>Use the left sidebar to move between screens.</li>
+          <li>Start on <a class="text-light-primary underline" href="overview.html">Overview</a>, then walk Data → Model → Run → Validation → Scenarios → Recommendation.</li>
+          <li>These pages are static design mocks. The live product is the Streamlit app: <code>streamlit run app/streamlit_app.py</code>.</li>
+        </ol>
+        <h2 class="font-semibold text-[16px] pt-2">Screens</h2>
+        <ul class="grid sm:grid-cols-2 gap-2 text-[14px]">
+          <li><a class="text-light-primary underline" href="overview.html">Overview</a></li>
+          <li><a class="text-light-primary underline" href="data_input.html">Data & Inputs</a></li>
+          <li><a class="text-light-primary underline" href="model_diagram.html">Model Diagram</a></li>
+          <li><a class="text-light-primary underline" href="run_simulation.html">Run Simulation</a></li>
+          <li><a class="text-light-primary underline" href="validation.html">Validation</a></li>
+          <li><a class="text-light-primary underline" href="scenario.html">Scenario Comparison</a></li>
+          <li><a class="text-light-primary underline" href="recommendation.html">Recommendation</a></li>
+          <li><a class="text-light-primary underline" href="help_about.html">Help / About</a></li>
+        </ul>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
