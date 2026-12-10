@@ -6,9 +6,17 @@ import streamlit as st
 import common
 import theme
 
-st.set_page_config(page_title="AirportSim", page_icon=":material/flight_takeoff:", layout="wide")
+st.set_page_config(page_title="AirportSim · Harbor T1", page_icon=":material/flight_takeoff:", layout="wide")
 theme.inject_css()
 st.logo(str(Path(__file__).parent / "assets" / "logo.svg"), size="large")
+
+profile = common.terminal_profile()
+with st.sidebar:
+    st.markdown(
+        f'<div class="brand-rail"><div class="product">AirportSim</div>'
+        f'<div class="tag">{theme.esc(profile["name"])} · {theme.esc(profile["scope"])}</div></div>',
+        unsafe_allow_html=True,
+    )
 
 pages = [
     st.Page("views/overview.py", title="Overview", icon=":material/dashboard:", default=True),

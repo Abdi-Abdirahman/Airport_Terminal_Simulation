@@ -47,7 +47,7 @@ summary_md = f"""# AirportSim - recommendation summary
 | Max system time (min) | {kb.max_system_time.mean():.0f} | {kr.max_system_time.mean():.0f} | {pct(kb.max_system_time.mean(), kr.max_system_time.mean()):+.0f}% |
 
 Replications: {rec.n_reps} per configuration (search used {info.get('grid_reps', '?')}). Paired t-test on total wait: {"p = %.4f" % tot.p_value if tot else "n/a"}.
-Data: see data/DATA_NOTES.md (starter data is synthetic unless replaced).
+Data scope: Harbor International T1 seeded demo dataset (see data/DATA_NOTES.md).
 """
 h2.download_button("Export report summary", summary_md, "recommendation_summary.md", "text/markdown", icon=":material/summarize:", width="stretch")
 st.write("")
@@ -108,7 +108,5 @@ with c2:
             "Passengers never balk, renege or jockey between queues; no boarding-gate resource is modelled.",
             "The search compares a fixed grid of configurations, so a better unexplored configuration may exist.",
         ]
-        from airport_sim.config import load_raw_config
-        if any(r["source"] == "Synthetic" for r in load_raw_config()["provenance"]):
-            lims.insert(0, "**Input data are still SYNTHETIC starter data and the airport size is an assumption: do not present these numbers as real findings until real data replace them.**")
+        lims.insert(0, "Results are for the Harbor International T1 **seeded demo dataset**; recalibrate with your own `data/raw` CSVs before treating figures as site-specific findings.")
         st.markdown("\n".join(f"- {p}" for p in lims))

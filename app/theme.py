@@ -59,6 +59,13 @@ p.ph-sub { font-size:13px; color:#475569; margin:2px 0 0 0; }
 .stButton > button[kind="primary"] { background:#1E3A8A; border:0; border-radius:8px; font-weight:600; }
 .stButton > button, .stDownloadButton > button { border-radius:8px; }
 [data-testid="stTabs"] button[role="tab"] { font-weight:500; }
+.brand-rail { padding: 4px 0 10px 0; border-bottom: 1px solid #1E293B; margin-bottom: 8px; }
+.brand-rail .product { font-size: 15px; font-weight: 700; letter-spacing: -.2px; color: #F8FAFC; }
+.brand-rail .tag { font-size: 11px; color: #94A3B8; margin-top: 2px; }
+.insight { background:#FFFFFF; border:1px solid #E2E8F0; border-left:4px solid #0EA5A4; border-radius:10px;
+  padding:12px 16px; font-size:13.5px; color:#0F172A; margin:8px 0 14px 0;
+  box-shadow: 0 1px 3px rgba(15,23,42,.06); }
+.insight strong { color:#0F172A; }
 """
 
 
@@ -89,8 +96,15 @@ def chip(text: str, kind: str = "neutral") -> str:
 
 
 def badge(text: str, color: str) -> str:
-    tint = {"Measured": ("#DCFCE7", "#002109"), "Fitted": ("#DCE1FF", "#05297A"), "From paper": ("#CCFBF1", "#00504F"),
-            "Assumed": ("#FEF3C7", "#472A00"), "Synthetic": ("#FEE2E2", "#93000B")}.get(text, ("#E2E8F0", "#0F172A"))
+    tint = {
+        "Measured": ("#DCFCE7", "#002109"),
+        "Fitted": ("#DCE1FF", "#05297A"),
+        "From paper": ("#CCFBF1", "#00504F"),
+        "Assumed": ("#FEF3C7", "#472A00"),
+        "Policy": ("#E0E7FF", "#312E81"),
+        "Seeded demo": ("#E0F2FE", "#0C4A6E"),
+        "Synthetic": ("#FEE2E2", "#93000B"),
+    }.get(text, ("#E2E8F0", "#0F172A"))
     return f'<span class="badge" style="background:{tint[0]};color:{tint[1]}">{esc(text)}</span>'
 
 
@@ -103,6 +117,11 @@ def kpi_card(label: str, value: str, unit: str = "", ci: str = "", sub: str = ""
 
 def callout(text: str, kind: str = "info") -> None:
     st.markdown(f'<div class="callout callout-{kind}">{esc(text)}</div>', unsafe_allow_html=True)
+
+
+def insight(text: str) -> None:
+    """Ops-style insight strip (bottlenecks, peak banks) — not a warning banner."""
+    st.markdown(f'<div class="insight">{text}</div>', unsafe_allow_html=True)
 
 
 def progress_bar_row(label: str, pct: float, caption: str) -> str:

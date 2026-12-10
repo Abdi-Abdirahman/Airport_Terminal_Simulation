@@ -35,6 +35,20 @@ def show_df(df, height: int | None = None, **kw) -> None:
     st.dataframe(df, width="stretch", hide_index=True, **kw)
 
 
+def terminal_profile() -> dict:
+    """Product chrome for the demo terminal (YAML only — does not affect simulation fingerprints)."""
+    raw = load_raw_config()
+    profile = raw.get("terminal") or {}
+    cfg = base_config()
+    return {
+        "name": profile.get("name", "Harbor International — Terminal 1"),
+        "short_name": profile.get("short_name", "Harbor T1"),
+        "scope": profile.get("scope", "Outbound"),
+        "dataset": profile.get("dataset", "Seeded demo"),
+        "window": f"{min_to_hhmm(cfg.start_min)}-{min_to_hhmm(cfg.end_min)}",
+    }
+
+
 # -- inputs ---------------------------------------------------------------------------------------------
 @st.cache_resource(show_spinner="Loading configuration and flight schedule...")
 def _base_inputs() -> tuple[TerminalConfig, pd.DataFrame]:
@@ -130,9 +144,12 @@ def run_with_progress(cfg: TerminalConfig, key: str, label: str, n_reps: int) ->
 
 
 # -- top bar ------------------------------------------------------------------------------------------
-def top_bar(title: str, subtitle: str = "Outbound terminal") -> str:
+def top_bar(title: str, subtitle: str | None = None) -> str:
     """Page title, scenario selector and 'Run simulation' button. Returns the selected scenario key."""
     cfg = base_config()
+    profile = terminal_profile()
+    if subtitle is None:
+        subtitle = f"{profile['short_name']} · {profile['scope']}"
     labels = scenario_labels()
     if "pending_select" in st.session_state:
         st.session_state["scenario_key"] = st.session_state.pop("pending_select")
@@ -141,7 +158,10 @@ def top_bar(title: str, subtitle: str = "Outbound terminal") -> str:
 
     c1, c2, c3 = st.columns([5, 4, 2], vertical_alignment="bottom")
     with c1:
-        theme.page_header(title, f"{subtitle} - {min_to_hhmm(cfg.start_min)}-{min_to_hhmm(cfg.end_min)} - schedule: {schedule_name()}")
+        theme.page_header(
+            title,
+            f"{subtitle} · {profile['window']} · schedule: {schedule_name()}",
+        )
     with c2:
         key = st.selectbox("Scenario", list(labels), format_func=lambda k: f"{labels[k]}  ({scenario_defs()[k][1].describe()})",
                            key="scenario_key")
@@ -159,14 +179,19 @@ def stale_notice(res: ScenarioResult) -> None:
     if is_stale(res):
         theme.callout("These results were computed with a different configuration or flight schedule. Click 'Run simulation' or re-run run_all.py to refresh them.", "warning")
     if res.n_reps < 30:
-        theme.callout(f"Based on {res.n_reps} replications (quick mode). The assignment requires 30 for the final results.", "info")
+        theme.callout(
+            f"Quick run (n = {res.n_reps}). Use 30 replications for publication-grade confidence intervals.",
+            "info",
+        )
 
 
 def sidebar_footer() -> None:
     cfg = base_config()
+    profile = terminal_profile()
     with st.sidebar:
         st.markdown(
-            f'<div class="side-chip"><small>Operating window</small><b>{min_to_hhmm(cfg.start_min)}-{min_to_hhmm(cfg.end_min)}</b></div>'
+            f'<div class="side-chip"><small>Terminal</small><b>{theme.esc(profile["short_name"])}</b></div>'
+            f'<div class="side-chip"><small>Operating window</small><b>{profile["window"]}</b></div>'
             f'<div class="side-chip"><small>Replications</small><b>n = {cfg.replications}</b></div>'
-            f'<div class="side-chip"><small>Terminal scope</small><b>Outbound</b></div>',
+            f'<div class="side-chip"><small>Dataset</small><b>{theme.esc(profile["dataset"])}</b></div>',
             unsafe_allow_html=True)
