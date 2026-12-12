@@ -145,3 +145,5 @@ Details: [`config/baseline.yaml`](config/baseline.yaml) · dataset notes: [`data
 ## Data & license notes
 
 Bundled inputs under `data/raw/` are a **seeded demo dataset** (Harbor T1). See [`data/DATA_NOTES.md`](data/DATA_NOTES.md) and [`data/LICENSES.md`](data/LICENSES.md). Replace those files to recalibrate to your terminal.
+
+
