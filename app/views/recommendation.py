@@ -52,12 +52,15 @@ Profile: Harbor International — Terminal 1 baseline.
 h2.download_button("Export report summary", summary_md, "recommendation_summary.md", "text/markdown", icon=":material/summarize:", width="stretch")
 st.write("")
 
-cols = st.columns(4)
+pax_hrs_saved = (kb.total_wait_mean.mean() - kr.total_wait_mean.mean()) * kr.pax.mean() / 60.0
+missed_b, missed_r = kb.missed.mean(), kr.missed.mean()
+cols = st.columns(5)
 tiles = [
     ("Security wait impact", f"{pct(sec_b, sec_r):+.0f}", "%", "", f"{sec_b:.1f} min -> {sec_r:.1f} min", "Improved" if sec_r < sec_b else "Worse", "success" if sec_r < sec_b else "danger"),
     ("Check-in wait impact", f"{pct(ci_b, ci_r):+.0f}", "%", "", f"{ci_b:.1f} min -> {ci_r:.1f} min", "Improved" if ci_r < ci_b else "No change" if abs(ci_r - ci_b) < .05 else "Worse", "success" if ci_r < ci_b else "neutral"),
     ("Resource-hour proxy", f"{pct(cost_b, cost_r):+.1f}", "%", "", f"{cost_b:.0f} -> {cost_r:.0f} hrs/day", "Cost up" if cost_r > cost_b else "Cost down", "warning" if cost_r > cost_b else "success"),
     ("Max system time", f"{kr.max_system_time.mean():.0f}", "min", "", f"Baseline: {kb.max_system_time.mean():.0f} min", "Lower" if kr.max_system_time.mean() < kb.max_system_time.mean() else "Higher", "success" if kr.max_system_time.mean() < kb.max_system_time.mean() else "danger"),
+    ("Passenger-hrs saved", f"{pax_hrs_saved:+,.0f}", "h/day", "", f"Missed pax: {missed_b:,.0f} -> {missed_r:,.0f}", "Wait reduced" if pax_hrs_saved > 0 else "No gain", "success" if pax_hrs_saved > 0 else "neutral"),
 ]
 for col, t in zip(cols, tiles):
     col.markdown(theme.kpi_card(*t), unsafe_allow_html=True)
@@ -82,6 +85,48 @@ with theme.card("rc_trade", "Cost vs. average total waiting-time trade-off",
     fig.update_yaxes(title="Mean total wait (min)", rangemode="tozero")
     common.show_plot(theme.style_fig(fig, 380))
     st.caption(f"Configurations were screened across {info.get('grid_reps', '?')} replications each and confirmed at {rec.n_reps} replications for the selected policy.")
+
+with theme.card("rc_table", "Interactive policy explorer", "Inspect and filter every evaluated staffing configuration by SLA compliance and Pareto optimality"):
+    tier_filter = st.segmented_control(
+        "Filter policies",
+        ["All evaluated", "SLA-feasible only", "Pareto-optimal only"],
+        default="All evaluated",
+        key="rc_tier_filter",
+        label_visibility="collapsed",
+    ) or "All evaluated"
+    tbl = cands.copy()
+    tbl["Tier"] = np.where(
+        tbl["name"] == chosen["name"],
+        "Recommended",
+        np.where(tbl["pareto"], "Pareto optimal", np.where(tbl["feasible"], "Feasible", "Over SLA")),
+    )
+    if tier_filter == "SLA-feasible only":
+        tbl = tbl[tbl["feasible"]]
+    elif tier_filter == "Pareto-optimal only":
+        tbl = tbl[tbl["pareto"]]
+    tbl = tbl.sort_values(["cost_hours", "total_wait"])
+    view = tbl[["name", "counters", "lanes", "dynamic", "checkin_wait", "security_wait", "total_wait", "cost_hours", "missed", "Tier"]].rename(
+        columns={
+            "name": "Configuration", "counters": "Counters", "lanes": "Base lanes", "dynamic": "Dynamic standby",
+            "checkin_wait": "Check-in (min)", "security_wait": "Security (min)", "total_wait": "Total wait (min)",
+            "cost_hours": "Resource-hrs", "missed": "Missed pax",
+        }
+    )
+
+    def _tier_style(v):
+        return {
+            "Recommended": "background-color:#FEF3C7;color:#472A00;font-weight:600",
+            "Pareto optimal": "background-color:#DCE1FF;color:#05297A;font-weight:600",
+            "Feasible": "background-color:#DCFCE7;color:#002109",
+            "Over SLA": "background-color:#FEE2E2;color:#93000B",
+        }.get(v, "")
+
+    styled = view.style.map(_tier_style, subset=["Tier"]).format({
+        "Check-in (min)": "{:.1f}", "Security (min)": "{:.1f}", "Total wait (min)": "{:.1f}",
+        "Resource-hrs": "{:,.0f}", "Missed pax": "{:,.0f}",
+    })
+    st.dataframe(styled, width="stretch", hide_index=True, height=280)
+st.write("")
 
 dominated = int(((cands["cost_hours"] >= chosen["cost_hours"]) & (cands["total_wait"] >= chosen["total_wait"]) &
                  ((cands["cost_hours"] > chosen["cost_hours"]) | (cands["total_wait"] > chosen["total_wait"]))).sum())
