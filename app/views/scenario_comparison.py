@@ -15,7 +15,7 @@ labels = common.scenario_labels()
 avail = {k: common.get_result(k) for k in labels}
 avail = {k: v for k, v in avail.items() if v is not None}
 if "baseline" not in avail:
-    theme.callout(f"The baseline results are needed as the reference. Generate them with:  {common.RUN_HINT}", "warning")
+    theme.callout("Baseline results are required as a reference. Select Baseline above and click 'Run simulation'.", "warning")
     st.stop()
 
 picked = st.multiselect("Compare", list(avail), default=[k for k in avail if k != "custom"] or list(avail), format_func=lambda k: avail[k].label)
@@ -24,11 +24,11 @@ if "baseline" not in picked:
 subset = {k: avail[k] for k in picked}
 table = comparison_table(subset)
 if any(r.n_reps != avail["baseline"].n_reps for r in subset.values()):
-    theme.callout("Some scenarios use a different number of replications than the baseline, so no paired test is possible for them. Re-run them with the same n.", "warning")
+    theme.callout("Paired comparison requires matching replication counts across scenarios.", "warning")
 st.caption(f"Replications per scenario: " + ", ".join(f"{r.label}: {r.n_reps}" for r in subset.values()))
 
 with theme.card("sc_table", "Paired statistical comparison vs. baseline",
-                "Two-sided paired t-test on total waiting time (alpha = 0.05) over replications that share random numbers; resource-hour cost proxies"):
+                "Two-sided paired t-test on total waiting time (α = 0.05) and daily resource-hour usage"):
     show = table[["Scenario", "Check-in wait (min)", "Security wait (min)", "Total wait (min)", "Counter-hrs", "Lane-hrs", "Paired delta (min)", "p-value", "Significance"]].copy()
     show = show.rename(columns={"Check-in wait (min)": "Check-in (95% CI)", "Security wait (min)": "Security (95% CI)", "Total wait (min)": "Total (95% CI)"})
 
@@ -44,11 +44,35 @@ with theme.card("sc_table", "Paired statistical comparison vs. baseline",
     st.dataframe(show.style.map(color, subset=["Significance"]).format({"Paired delta (min)": "{:+.2f}", "p-value": "{:.3f}"}, na_rep="-"),
                  width="stretch", hide_index=True)
     st.download_button("Download results (CSV)", show.to_csv(index=False), "scenario_comparison.csv", "text/csv", icon=":material/download:")
+st.write("")
+
+# Diverging delta bar chart vs. baseline
+delta_rows = table[table["key"] != "baseline"].copy()
+if not delta_rows.empty and delta_rows["Paired delta (min)"].notna().any():
+    with theme.card("sc_delta", "Net wait-time impact vs. baseline (min)", "Negative values indicate faster passenger throughput; colored by statistical significance"):
+        d_plot = delta_rows.dropna(subset=["Paired delta (min)"]).sort_values("Paired delta (min)")
+        bar_colors = [
+            theme.GREEN if sig == "Improved" else theme.RED if sig == "Degraded" else "#94A3B8"
+            for sig in d_plot["Significance"]
+        ]
+        fig_d = go.Figure(go.Bar(
+            y=d_plot["Scenario"],
+            x=d_plot["Paired delta (min)"],
+            orientation="h",
+            marker_color=bar_colors,
+            text=[f"{v:+.2f} min ({s})" for v, s in zip(d_plot["Paired delta (min)"], d_plot["Significance"])],
+            textposition="outside",
+        ))
+        fig_d.add_vline(x=0, line_color="#64748B", line_width=1.2)
+        fig_d.update_xaxes(title="Change in total wait vs. baseline (min)")
+        fig_d.update_yaxes(autorange="reversed")
+        common.show_plot(theme.style_fig(fig_d, max(220, 52 * len(d_plot)), legend=False))
+st.write("")
 
 c1, c2 = st.columns(2)
 names = [r.label for r in subset.values()]
 with c1:
-    with theme.card("sc_bar", "Average total wait time by scenario (min)", "Stacked check-in + security, whiskers = 95% CI of the total"):
+    with theme.card("sc_bar", "Average total wait time by scenario (min)", "Check-in and security waiting time with 95% confidence intervals"):
         err_hi, err_lo = table["total_high"] - table["total_mean"], table["total_mean"] - table["total_low"]
         fig = go.Figure()
         fig.add_bar(x=names, y=table["checkin_mean"], name="Check-in", marker_color=theme.PRIMARY)
@@ -60,19 +84,33 @@ with c1:
         fig.update_yaxes(title="Wait (min)")
         common.show_plot(theme.style_fig(fig, 340))
 with c2:
-    with theme.card("sc_box", "Waiting-time distribution per scenario (min)", "Total wait of each replication: P5, Q1, median, Q3, P95"):
+    with theme.card("sc_box", "Replication distribution per scenario", "Spread across independent replications (P5, Q1, median, Q3, P95)"):
+        metric_map = {
+            "Total wait (min)": ("total_wait_mean", "Total wait per replication (min)"),
+            "Security wait (min)": ("security_wait_mean", "Security wait per replication (min)"),
+            "Check-in wait (min)": ("checkin_wait_mean", "Check-in wait per replication (min)"),
+            "Missed departures (pax)": ("missed", "Missed departures per replication (pax)"),
+        }
+        chosen_metric = st.segmented_control(
+            "Distribution metric",
+            list(metric_map),
+            default="Total wait (min)",
+            key="sc_box_metric",
+            label_visibility="collapsed",
+        ) or "Total wait (min)"
+        col_key, y_label = metric_map[chosen_metric]
         fig = go.Figure()
         for r in subset.values():
-            fig.add_trace(go.Box(y=r.kpis["total_wait_mean"], name=r.label, boxpoints="all", jitter=.4, pointpos=0, marker=dict(size=4, opacity=.5),
+            fig.add_trace(go.Box(y=r.kpis[col_key], name=r.label, boxpoints="all", jitter=.4, pointpos=0, marker=dict(size=4, opacity=.5),
                                  marker_color=theme.PRIMARY, showlegend=False))
-        fig.update_yaxes(title="Total wait per replication (min)")
-        common.show_plot(theme.style_fig(fig, 340, legend=False))
+        fig.update_yaxes(title=y_label)
+        common.show_plot(theme.style_fig(fig, 310, legend=False))
 
 info = common.pipeline_info()
 with theme.card("sc_heat", "Staffing sensitivity heatmap: average total wait (min)",
-                f"Check-in counters (rows) vs. security lanes (columns), static lanes; target <= {cfg.total_wait_target_min:g} min total wait"):
+                f"Check-in counters vs. security lanes (static capacity; target <= {cfg.total_wait_target_min:g} min)"):
     if info is None or "grid" not in info:
-        theme.callout(f"Run the staffing grid first:  {common.RUN_HINT}", "info")
+        theme.callout("Staffing sensitivity grid is not available yet.", "info")
     else:
         g = info["grid"]
         piv = g.pivot(index="counters", columns="lanes", values="total_wait").sort_index()
@@ -86,4 +124,4 @@ with theme.card("sc_heat", "Staffing sensitivity heatmap: average total wait (mi
             zmin=0, zmax=2, showscale=False, xgap=3, ygap=3, hovertemplate="%{y}, %{x}: %{text}<extra></extra>"))
         fig.update_yaxes(autorange="reversed")
         common.show_plot(theme.style_fig(fig, 300, legend=False))
-        st.caption(f"Green: <= {tgt:g} min - amber: up to {1.35 * tgt:.1f} min - red: above. Each cell: {info.get('grid_reps', '?')} replications, no dynamic lane opening.")
+        st.caption(f"Green: within target (<= {tgt:g} min) · Amber: up to {1.35 * tgt:.1f} min · Red: above threshold ({info.get('grid_reps', '?')} replications per cell).")

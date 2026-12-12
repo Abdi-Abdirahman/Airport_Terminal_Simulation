@@ -62,38 +62,106 @@ st.write("")
 
 # -- KPI row -------------------------------------------------------------------------------------------
 ci_w, sec_w = mean_ci(k.checkin_wait_mean), mean_ci(k.security_wait_mean)
+tot_w = mean_ci(k.total_wait_mean)
 mx, ci_u, sec_u = mean_ci(k.max_system_time), mean_ci(k.checkin_util), mean_ci(k.security_util)
 missed_pct = 100 * k.missed.mean() / max(k.pax.mean(), 1)
+
+# Baseline deltas when inspecting an alternative scenario
+base_res = common.get_result("baseline") if key != "baseline" else None
+def _delta_str(cur: float, ref_col: str, unit: str, lower_better: bool = True, digits: int = 1) -> tuple[str, str]:
+    if base_res is None or ref_col not in base_res.kpis.columns:
+        return "", "flat"
+    diff = cur - float(base_res.kpis[ref_col].mean())
+    if abs(diff) < (0.05 if digits == 1 else 0.5):
+        return "No change vs. baseline", "flat"
+    good = diff < 0 if lower_better else diff > 0
+    return f"{diff:+.{digits}f} {unit} vs. baseline", ("good" if good else "bad")
+
+# SLA compliance strip
+ci_ok = ci_w.mean <= cfg.wait_target_min
+sec_ok = sec_w.mean <= cfg.wait_target_min
+tot_ok = tot_w.mean <= cfg.total_wait_target_min
+all_ok = ci_ok and sec_ok and tot_ok
+st.markdown(
+    '<div class="sla-strip">'
+    f'<div class="sla-left">{theme.chip("All SLAs met" if all_ok else "SLA breach detected", "success" if all_ok else "danger")}'
+    f'<span>Service-level compliance for <strong>{theme.esc(res.label)}</strong></span></div>'
+    '<div class="sla-pills">'
+    + theme.sla_pill("Check-in", ci_ok, f"{ci_w.mean:.1f} / {cfg.wait_target_min:g} min")
+    + theme.sla_pill("Security", sec_ok, f"{sec_w.mean:.1f} / {cfg.wait_target_min:g} min")
+    + theme.sla_pill("Total wait", tot_ok, f"{tot_w.mean:.1f} / {cfg.total_wait_target_min:g} min")
+    + '</div></div>',
+    unsafe_allow_html=True,
+)
+
 cols = st.columns(5)
 tiles = [
-    ("Avg check-in wait", f"{ci_w.mean:.1f}", "min", f"95% CI: {ci_w.low:.1f}-{ci_w.high:.1f}", f"Target <= {cfg.wait_target_min:g} min", *K.wait_status(ci_w.mean, cfg.wait_target_min)),
-    ("Avg security wait", f"{sec_w.mean:.1f}", "min", f"95% CI: {sec_w.low:.1f}-{sec_w.high:.1f}", f"P95: {k.security_wait_p95.mean():.1f} min", *K.wait_status(sec_w.mean, cfg.wait_target_min)),
+    ("Avg check-in wait", f"{ci_w.mean:.1f}", "min", f"95% CI: {ci_w.low:.1f}-{ci_w.high:.1f}", f"Target <= {cfg.wait_target_min:g} min", *K.wait_status(ci_w.mean, cfg.wait_target_min), *_delta_str(ci_w.mean, "checkin_wait_mean", "min")),
+    ("Avg security wait", f"{sec_w.mean:.1f}", "min", f"95% CI: {sec_w.low:.1f}-{sec_w.high:.1f}", f"P95: {k.security_wait_p95.mean():.1f} min", *K.wait_status(sec_w.mean, cfg.wait_target_min), *_delta_str(sec_w.mean, "security_wait_mean", "min")),
     ("Max system time", f"{mx.mean:.0f}", "min", f"95% CI: {mx.low:.0f}-{mx.high:.0f}", f"P95: {k.p95_system_time.mean():.0f} min",
-     f"{missed_pct:.1f}% miss boarding", "danger" if missed_pct > 5 else "warning" if missed_pct > 1 else "success"),
-    ("Security utilization", f"{sec_u.mean:.0f}", "%", f"95% CI: {sec_u.low:.0f}-{sec_u.high:.0f}", f"Counters: {ci_u.mean:.0f}%", *K.util_status(sec_u.mean)),
-    ("Check-in utilization", f"{ci_u.mean:.0f}", "%", f"95% CI: {ci_u.low:.0f}-{ci_u.high:.0f}", f"{k.checkin_queue_avg.mean():.0f} pax avg queue", *K.util_status(ci_u.mean)),
+     f"{missed_pct:.1f}% miss boarding", "danger" if missed_pct > 5 else "warning" if missed_pct > 1 else "success", *_delta_str(mx.mean, "max_system_time", "min", digits=0)),
+    ("Security utilization", f"{sec_u.mean:.0f}", "%", f"95% CI: {sec_u.low:.0f}-{sec_u.high:.0f}", f"Counters: {ci_u.mean:.0f}%", *K.util_status(sec_u.mean), *_delta_str(sec_u.mean, "security_util", "%", digits=0)),
+    ("Check-in utilization", f"{ci_u.mean:.0f}", "%", f"95% CI: {ci_u.low:.0f}-{ci_u.high:.0f}", f"{k.checkin_queue_avg.mean():.0f} pax avg queue", *K.util_status(ci_u.mean), *_delta_str(ci_u.mean, "checkin_util", "%", digits=0)),
 ]
 for col, t in zip(cols, tiles):
     col.markdown(theme.kpi_card(*t), unsafe_allow_html=True)
 st.write("")
 
-# -- row 2: wait by hour + utilization ------------------------------------------------------------------
+# -- row 2: operating window filter + wait by hour + utilization ----------------------------------------
+WINDOWS = {
+    "Full day (04:00-24:00)": (cfg.start_min // 60, cfg.end_min // 60),
+    "Morning bank (04:00-10:00)": (max(cfg.start_min // 60, 4), min(cfg.end_min // 60, 10)),
+    "Midday (10:00-16:00)": (max(cfg.start_min // 60, 10), min(cfg.end_min // 60, 16)),
+    "Evening bank (16:00-22:00)": (max(cfg.start_min // 60, 16), min(cfg.end_min // 60, 22)),
+}
+wf_left, wf_right = st.columns([6, 6], vertical_alignment="center")
+with wf_left:
+    win_choice = st.segmented_control(
+        "Time-window focus",
+        list(WINDOWS),
+        default="Full day (04:00-24:00)",
+        key="ov_window_focus",
+    ) or "Full day (04:00-24:00)"
+w_h0, w_h1 = WINDOWS[win_choice]
+w_m0, w_m1 = w_h0 * 60, w_h1 * 60
+
+# Compute peak metrics for the active window
+arr_t_min = cfg.start_min + 15 * np.arange(res.arrivals15.shape[1])
+arr_mask = (arr_t_min >= w_m0) & (arr_t_min < w_m1)
+q_mask = (res.queue_t >= w_m0) & (res.queue_t <= w_m1)
+h0_base = cfg.start_min // 60
+hours_all = np.arange(h0_base, h0_base + res.hourly_checkin.shape[1])
+h_mask = (hours_all >= w_h0) & (hours_all < w_h1)
+sec_h_mean, _ = _band(res.hourly_security)
+peak_arr15 = float(res.arrivals15.mean(0)[arr_mask].max()) if arr_mask.any() else 0.0
+peak_q_sec = float(res.queue_security.mean(0)[q_mask].max()) if q_mask.any() else 0.0
+peak_h_wait = float(np.nanmax(sec_h_mean[h_mask])) if h_mask.any() and not np.all(np.isnan(sec_h_mean[h_mask])) else 0.0
+with wf_right:
+    st.markdown(
+        f'<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">'
+        f'{theme.chip(f"Peak arrivals: {peak_arr15:,.0f} pax / 15m", "info")}'
+        f'{theme.chip(f"Peak security queue: {peak_q_sec:,.0f} pax", "warning" if peak_q_sec > 150 else "neutral")}'
+        f'{theme.chip(f"Max hourly security wait: {peak_h_wait:.1f} min", "danger" if peak_h_wait > cfg.wait_target_min else "success")}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
 left, right = st.columns([8, 4])
 with left:
     with theme.card("ov_wait", "Average passenger wait time by hour (min)",
-                    f"Mean across {res.n_reps} replications with 95% confidence band, by hour of arrival at the stage"):
-        h0 = cfg.start_min // 60
-        hours = np.arange(h0, h0 + res.hourly_checkin.shape[1])
+                    f"Hourly mean wait time with 95% confidence band · {win_choice}"):
+        hours = hours_all[h_mask]
         fig = go.Figure()
         for arr, name, color in ((res.hourly_checkin, "Check-in", theme.PRIMARY), (res.hourly_security, "Security", theme.TEAL)):
-            m, hw = _band(arr)
+            m_all, hw_all = _band(arr)
+            m, hw = m_all[h_mask], hw_all[h_mask]
             fig.add_trace(go.Scatter(x=np.r_[hours, hours[::-1]], y=np.r_[m + hw, (m - hw)[::-1]], fill="toself",
                                      fillcolor={"Check-in": "rgba(30,58,138,.12)", "Security": "rgba(14,165,164,.14)"}[name],
                                      line=dict(width=0), hoverinfo="skip", showlegend=False))
             fig.add_trace(go.Scatter(x=hours, y=m, name=f"{name} (min)", mode="lines+markers", line=dict(color=color, width=2.5)))
         fig.add_hline(y=cfg.wait_target_min, line_dash="dash", line_color=theme.RED, annotation_text=f"{cfg.wait_target_min:g} min SLA", annotation_position="top left")
         fig.update_yaxes(title="Wait (min)", rangemode="tozero")
-        _ticks(fig, cfg.start_min, cfg.end_min)
+        _ticks(fig, w_m0, w_m1, step_h=1 if (w_h1 - w_h0) <= 8 else 2)
         common.show_plot(theme.style_fig(fig, 340))
 with right:
     with theme.card("ov_util", "Resource utilization (%)", "Average server busy time over the operating day"):
@@ -119,31 +187,31 @@ with right:
 c1, c2 = st.columns(2)
 with c1:
     with theme.card("ov_arr", "Passenger arrivals per 15 minutes",
-                    "Arrival process driven by the flight schedule (bars: departures). Morning banks drive the early security spike."):
-        t = (cfg.start_min + 15 * np.arange(res.arrivals15.shape[1])) / 60
+                    f"15-minute passenger arrival volume alongside scheduled departures · {win_choice}"):
+        t = arr_t_min[arr_mask] / 60
         fig = make_subplots(specs=[[{"secondary_y": True}]])
-        fig.add_trace(go.Scatter(x=t, y=res.arrivals15.mean(0), name="Passenger arrivals", line=dict(color=theme.PRIMARY, width=2.5), fill="tozeroy",
+        fig.add_trace(go.Scatter(x=t, y=res.arrivals15.mean(0)[arr_mask], name="Passenger arrivals", line=dict(color=theme.PRIMARY, width=2.5), fill="tozeroy",
                                  fillcolor="rgba(30,58,138,.08)"), secondary_y=False)
-        fig.add_trace(go.Bar(x=t, y=res.flight_dep15.mean(0), name="Flight departures", marker_color="rgba(245,158,11,.55)", width=0.2), secondary_y=True)
+        fig.add_trace(go.Bar(x=t, y=res.flight_dep15.mean(0)[arr_mask], name="Flight departures", marker_color="rgba(245,158,11,.55)", width=0.2), secondary_y=True)
         fig.update_yaxes(title="Passengers / 15 min", secondary_y=False, rangemode="tozero")
         fig.update_yaxes(title="Flights / 15 min", secondary_y=True, rangemode="tozero", showgrid=False)
-        _ticks(fig, cfg.start_min, cfg.end_min)
+        _ticks(fig, w_m0, w_m1, step_h=1 if (w_h1 - w_h0) <= 8 else 2)
         common.show_plot(theme.style_fig(fig, 320))
 with c2:
-    with theme.card("ov_q", "Queue length over time", "Passengers waiting (mean across replications), sampled every 5 min"):
-        tq = res.queue_t / 60
+    with theme.card("ov_q", "Queue length over time", f"Average passengers waiting · {win_choice}"):
+        tq = res.queue_t[q_mask] / 60
         fig = make_subplots(specs=[[{"secondary_y": True}]])
-        fig.add_trace(go.Scatter(x=tq, y=res.queue_checkin.mean(0), name="Check-in queue", line=dict(color=theme.PRIMARY, width=2.2)), secondary_y=False)
-        fig.add_trace(go.Scatter(x=tq, y=res.queue_security.mean(0), name="Security queue", line=dict(color=theme.TEAL, width=2.2)), secondary_y=False)
+        fig.add_trace(go.Scatter(x=tq, y=res.queue_checkin.mean(0)[q_mask], name="Check-in queue", line=dict(color=theme.PRIMARY, width=2.2)), secondary_y=False)
+        fig.add_trace(go.Scatter(x=tq, y=res.queue_security.mean(0)[q_mask], name="Security queue", line=dict(color=theme.TEAL, width=2.2)), secondary_y=False)
         if cfg.dynamic.enabled:
-            fig.add_trace(go.Scatter(x=tq, y=res.open_lanes.mean(0), name="Open security lanes", line=dict(color=theme.AMBER, width=1.6, shape="hv", dash="dot")), secondary_y=True)
+            fig.add_trace(go.Scatter(x=tq, y=res.open_lanes.mean(0)[q_mask], name="Open security lanes", line=dict(color=theme.AMBER, width=1.6, shape="hv", dash="dot")), secondary_y=True)
             fig.update_yaxes(title="Open lanes", secondary_y=True, showgrid=False, range=[cfg.security_lanes - 1, cfg.security_lanes + cfg.standby_lanes + 1])
         fig.update_yaxes(title="Passengers waiting", secondary_y=False, rangemode="tozero")
-        _ticks(fig, cfg.start_min, cfg.end_min)
+        _ticks(fig, w_m0, w_m1, step_h=1 if (w_h1 - w_h0) <= 8 else 2)
         common.show_plot(theme.style_fig(fig, 320))
 
 # -- row 4: stage table ---------------------------------------------------------------------------------
-with theme.card("ov_stage", "Outbound passenger stage performance", f"End-to-end discrete-event metrics across ~{k.pax.mean():,.0f} simulated passengers per replication"):
+with theme.card("ov_stage", "Outbound passenger stage performance", f"Stage-level performance across ~{k.pax.mean():,.0f} passengers per replication"):
     import pandas as pd
     table = pd.DataFrame([
         {"Terminal stage": "1. Check-in counters", "Servers": cfg.checkin_counters, "Avg wait (min)": ci_w.mean, "P95 wait (min)": k.checkin_wait_p95.mean(),
@@ -152,5 +220,4 @@ with theme.card("ov_stage", "Outbound passenger stage performance", f"End-to-end
          "Avg queue (pax)": k.security_queue_avg.mean(), "Peak queue (pax)": k.peak_security_queue.mean(), "Utilization (%)": sec_u.mean},
     ])
     common.show_df(table, column_config={c: st.column_config.NumberColumn(format="%.1f") for c in table.columns[2:]})
-    st.caption(f"Missed departures (reaching the gate later than {cfg.boarding_close_min:g} min before departure): {k.missed.mean():,.0f} passengers per day on average. "
-               "No boarding-gate resource is modelled in this version.")
+    st.caption(f"Estimated missed departures (reaching the gate under {cfg.boarding_close_min:g} min before departure): {k.missed.mean():,.0f} passengers/day on average.")

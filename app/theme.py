@@ -240,11 +240,28 @@ def badge(text: str, color: str) -> str:
     return f'<span class="badge" style="background:{tint[0]};color:{tint[1]}">{esc(text)}</span>'
 
 
-def kpi_card(label: str, value: str, unit: str = "", ci: str = "", sub: str = "", chip_text: str = "", kind: str = "neutral") -> str:
+def kpi_card(
+    label: str,
+    value: str,
+    unit: str = "",
+    ci: str = "",
+    sub: str = "",
+    chip_text: str = "",
+    kind: str = "neutral",
+    delta_text: str = "",
+    delta_kind: str = "flat",
+) -> str:
+    delta_html = f'<div class="delta delta-{delta_kind}">{esc(delta_text)}</div>' if delta_text else ""
     return (f'<div class="kpi"><div class="lbl">{esc(label)}</div>'
             f'<div class="val">{esc(value)}<span class="u">{esc(unit)}</span></div>'
-            f'<div class="ci">{esc(ci)}</div><div class="sub">{esc(sub)}</div>'
+            f'<div class="ci">{esc(ci)}</div>{delta_html}<div class="sub">{esc(sub)}</div>'
             f'{chip(chip_text, kind) if chip_text else ""}</div>')
+
+
+def sla_pill(label: str, ok: bool, detail: str) -> str:
+    cls = "sla-ok" if ok else "sla-fail"
+    mark = "✓" if ok else "✕"
+    return f'<span class="sla-pill {cls}">{mark} {esc(label)}: {esc(detail)}</span>'
 
 
 def callout(text: str, kind: str = "info") -> None:

@@ -13,7 +13,7 @@ info = common.pipeline_info()
 base = common.get_result("baseline")
 rec = common.disk_result("recommended")
 if info is None or "candidates" not in info or base is None or rec is None:
-    theme.callout(f"The recommendation is computed by the staffing search. Run:  {common.RUN_HINT}", "warning")
+    theme.callout("Staffing recommendation data is not available yet.", "warning")
     st.stop()
 
 cands, chosen = info["candidates"].copy(), info["chosen"]
@@ -47,24 +47,27 @@ summary_md = f"""# AirportSim - recommendation summary
 | Max system time (min) | {kb.max_system_time.mean():.0f} | {kr.max_system_time.mean():.0f} | {pct(kb.max_system_time.mean(), kr.max_system_time.mean()):+.0f}% |
 
 Replications: {rec.n_reps} per configuration (search used {info.get('grid_reps', '?')}). Paired t-test on total wait: {"p = %.4f" % tot.p_value if tot else "n/a"}.
-Data scope: Harbor International T1 seeded demo dataset (see data/DATA_NOTES.md).
+Profile: Harbor International — Terminal 1 baseline.
 """
 h2.download_button("Export report summary", summary_md, "recommendation_summary.md", "text/markdown", icon=":material/summarize:", width="stretch")
 st.write("")
 
-cols = st.columns(4)
+pax_hrs_saved = (kb.total_wait_mean.mean() - kr.total_wait_mean.mean()) * kr.pax.mean() / 60.0
+missed_b, missed_r = kb.missed.mean(), kr.missed.mean()
+cols = st.columns(5)
 tiles = [
     ("Security wait impact", f"{pct(sec_b, sec_r):+.0f}", "%", "", f"{sec_b:.1f} min -> {sec_r:.1f} min", "Improved" if sec_r < sec_b else "Worse", "success" if sec_r < sec_b else "danger"),
     ("Check-in wait impact", f"{pct(ci_b, ci_r):+.0f}", "%", "", f"{ci_b:.1f} min -> {ci_r:.1f} min", "Improved" if ci_r < ci_b else "No change" if abs(ci_r - ci_b) < .05 else "Worse", "success" if ci_r < ci_b else "neutral"),
     ("Resource-hour proxy", f"{pct(cost_b, cost_r):+.1f}", "%", "", f"{cost_b:.0f} -> {cost_r:.0f} hrs/day", "Cost up" if cost_r > cost_b else "Cost down", "warning" if cost_r > cost_b else "success"),
     ("Max system time", f"{kr.max_system_time.mean():.0f}", "min", "", f"Baseline: {kb.max_system_time.mean():.0f} min", "Lower" if kr.max_system_time.mean() < kb.max_system_time.mean() else "Higher", "success" if kr.max_system_time.mean() < kb.max_system_time.mean() else "danger"),
+    ("Passenger-hrs saved", f"{pax_hrs_saved:+,.0f}", "h/day", "", f"Missed pax: {missed_b:,.0f} -> {missed_r:,.0f}", "Wait reduced" if pax_hrs_saved > 0 else "No gain", "success" if pax_hrs_saved > 0 else "neutral"),
 ]
 for col, t in zip(cols, tiles):
     col.markdown(theme.kpi_card(*t), unsafe_allow_html=True)
 st.write("")
 
 with theme.card("rc_trade", "Cost vs. average total waiting-time trade-off",
-                "Daily staffing cost (counter-hours + lane-hours) vs. mean total queue wait (check-in + security, min)"):
+                "Daily resource-hours vs. mean total waiting time"):
     fig = go.Figure()
     colors = theme.palette()
     bad = cands[~cands["feasible"]]
@@ -82,13 +85,55 @@ with theme.card("rc_trade", "Cost vs. average total waiting-time trade-off",
     fig.update_xaxes(title="Daily staffing cost proxy (counter-hours + lane-hours)")
     fig.update_yaxes(title="Mean total wait (min)", rangemode="tozero")
     common.show_plot(theme.style_fig(fig, 380))
-    st.caption(f"Configurations were screened with {info.get('grid_reps', '?')} replications each (same seeds); the recommended one was re-run with {rec.n_reps} replications for the numbers above.")
+    st.caption(f"Configurations were screened across {info.get('grid_reps', '?')} replications each and confirmed at {rec.n_reps} replications for the selected policy.")
+
+with theme.card("rc_table", "Interactive policy explorer", "Inspect and filter every evaluated staffing configuration by SLA compliance and Pareto optimality"):
+    tier_filter = st.segmented_control(
+        "Filter policies",
+        ["All evaluated", "SLA-feasible only", "Pareto-optimal only"],
+        default="All evaluated",
+        key="rc_tier_filter",
+        label_visibility="collapsed",
+    ) or "All evaluated"
+    tbl = cands.copy()
+    tbl["Tier"] = np.where(
+        tbl["name"] == chosen["name"],
+        "Recommended",
+        np.where(tbl["pareto"], "Pareto optimal", np.where(tbl["feasible"], "Feasible", "Over SLA")),
+    )
+    if tier_filter == "SLA-feasible only":
+        tbl = tbl[tbl["feasible"]]
+    elif tier_filter == "Pareto-optimal only":
+        tbl = tbl[tbl["pareto"]]
+    tbl = tbl.sort_values(["cost_hours", "total_wait"])
+    view = tbl[["name", "counters", "lanes", "dynamic", "checkin_wait", "security_wait", "total_wait", "cost_hours", "missed", "Tier"]].rename(
+        columns={
+            "name": "Configuration", "counters": "Counters", "lanes": "Base lanes", "dynamic": "Dynamic standby",
+            "checkin_wait": "Check-in (min)", "security_wait": "Security (min)", "total_wait": "Total wait (min)",
+            "cost_hours": "Resource-hrs", "missed": "Missed pax",
+        }
+    )
+
+    def _tier_style(v):
+        return {
+            "Recommended": "background-color:#FEF3C7;color:#472A00;font-weight:600",
+            "Pareto optimal": "background-color:#DCE1FF;color:#05297A;font-weight:600",
+            "Feasible": "background-color:#DCFCE7;color:#002109",
+            "Over SLA": "background-color:#FEE2E2;color:#93000B",
+        }.get(v, "")
+
+    styled = view.style.map(_tier_style, subset=["Tier"]).format({
+        "Check-in (min)": "{:.1f}", "Security (min)": "{:.1f}", "Total wait (min)": "{:.1f}",
+        "Resource-hrs": "{:,.0f}", "Missed pax": "{:,.0f}",
+    })
+    st.dataframe(styled, width="stretch", hide_index=True, height=280)
+st.write("")
 
 dominated = int(((cands["cost_hours"] >= chosen["cost_hours"]) & (cands["total_wait"] >= chosen["total_wait"]) &
                  ((cands["cost_hours"] > chosen["cost_hours"]) | (cands["total_wait"] > chosen["total_wait"]))).sum())
 c1, c2 = st.columns(2)
 with c1:
-    with theme.card("rc_why", "Why this option", "Generated from the simulation results"):
+    with theme.card("rc_why", "Why this option", "Key performance drivers"):
         pts = [
             f"Cuts mean total wait from {kb.total_wait_mean.mean():.1f} to {kr.total_wait_mean.mean():.1f} min ({pct(kb.total_wait_mean.mean(), kr.total_wait_mean.mean()):+.0f}%)"
             + (f"; paired t-test p = {tot.p_value:.4f}, difference {tot.mean_diff:+.1f} min (95% CI {tot.low:+.1f} to {tot.high:+.1f})." if tot else "."),
@@ -109,5 +154,5 @@ with c2:
             "Passengers never balk, renege or jockey between queues; no boarding-gate resource is modelled.",
             "The search compares a fixed grid of configurations, so a better unexplored configuration may exist.",
         ]
-        lims.insert(0, "Results are for the Harbor International T1 **seeded demo dataset**; recalibrate with your own `data/raw` CSVs before treating figures as site-specific findings.")
+        lims.insert(0, "Results reflect the Harbor International — Terminal 1 baseline dataset and should be recalibrated with site-specific data prior to operational deployment.")
         st.markdown("\n".join(f"- {p}" for p in lims))

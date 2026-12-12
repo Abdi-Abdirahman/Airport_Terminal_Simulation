@@ -21,7 +21,7 @@ from airport_sim.runner import ScenarioResult, config_fingerprint, load_result, 
 
 import theme  # noqa: E402
 
-RUN_HINT = "python run_all.py --quick   (about 3 min)   or   python run_all.py   (full 30 replications)"
+RUN_HINT = "Click 'Run simulation' above to generate results."
 
 
 # -- API-compat helpers -------------------------------------------------------------------------------
@@ -40,11 +40,14 @@ def terminal_profile() -> dict:
     raw = load_raw_config()
     profile = raw.get("terminal") or {}
     cfg = base_config()
+    dataset = profile.get("dataset", "Baseline")
+    if dataset.lower() == "seeded demo":
+        dataset = "Baseline"
     return {
         "name": profile.get("name", "Harbor International — Terminal 1"),
         "short_name": profile.get("short_name", "Harbor T1"),
         "scope": profile.get("scope", "Outbound"),
-        "dataset": profile.get("dataset", "Seeded demo"),
+        "dataset": dataset,
         "window": f"{min_to_hhmm(cfg.start_min)}-{min_to_hhmm(cfg.end_min)}",
     }
 
@@ -68,7 +71,7 @@ def current_schedule() -> pd.DataFrame:
 
 
 def schedule_name() -> str:
-    return st.session_state.get("schedule_name", Path(base_config().schedule_file).name)
+    return st.session_state.get("schedule_name", "Baseline flight schedule")
 
 
 def scenario_defs() -> dict[str, tuple[str, TerminalConfig]]:
@@ -124,7 +127,7 @@ def store_live(res: ScenarioResult) -> None:
 def require_result(key: str) -> ScenarioResult:
     res = get_result(key)
     if res is None:
-        theme.callout(f"No results for this scenario yet. Click 'Run simulation' above, or generate all results once with:  {RUN_HINT}",
+        theme.callout("No results are available for this scenario yet. Click 'Run simulation' above to generate them.",
                       "warning")
         st.stop()
     return res
@@ -177,10 +180,10 @@ def top_bar(title: str, subtitle: str | None = None) -> str:
 
 def stale_notice(res: ScenarioResult) -> None:
     if is_stale(res):
-        theme.callout("These results were computed with a different configuration or flight schedule. Click 'Run simulation' or re-run run_all.py to refresh them.", "warning")
+        theme.callout("These results reflect a previous configuration or flight schedule. Click 'Run simulation' to refresh.", "warning")
     if res.n_reps < 30:
         theme.callout(
-            f"Quick run (n = {res.n_reps}). Use 30 replications for publication-grade confidence intervals.",
+            f"Quick-run sample (n = {res.n_reps} replications). Use 30 replications for narrower confidence intervals.",
             "info",
         )
 

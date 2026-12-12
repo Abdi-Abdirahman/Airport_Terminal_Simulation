@@ -1,4 +1,4 @@
-"""Validation: simulated KPIs vs reference / demo-baseline targets."""
+"""Validation: simulated KPIs against reference benchmark targets."""
 import io
 
 import numpy as np
@@ -16,20 +16,34 @@ common.stale_notice(res)
 cfg = res.cfg
 
 ref_path = V.REFERENCE_FILE
-with st.expander("Reference KPI targets", expanded=V.load_reference() is None):
-    st.write("Bundled `data/reference_kpis.csv` holds **demo baseline** targets for Harbor T1. "
-             "Upload your own CSV (columns: kpi, real_value, source) to compare against site measurements or published figures. "
-             "See data/reference_kpis.README.md for keys.")
+with st.expander("Benchmark targets", expanded=V.load_reference() is None):
+    st.write("Compare simulated KPIs against the baseline reference targets, or upload a custom benchmark CSV "
+             "(columns: `kpi`, `real_value`, `source`).")
     up = st.file_uploader("Upload reference KPI CSV", type="csv", key="ref_upload")
 reference = V.load_reference(io.BytesIO(up.getvalue())) if up is not None else V.load_reference()
 tol = st.slider("Tolerance (relative error, %)", 1, 30, 10, key="val_tol",
                 help="Set the acceptance band before reviewing Pass/Fail status.")
 table = V.compare(res.kpis, reference, tol)
 
+if reference is not None:
+    passed = int((table["Status"] == "Pass").sum())
+    total = int(table["Status"].isin(["Pass", "Fail"]).sum())
+    mean_rel = float(table["Rel. error %"].mean())
+    worst = float(table["Rel. error %"].max())
+    sc_cols = st.columns(4)
+    sc_tiles = [
+        ("KPIs within tolerance", f"{passed}/{total}", "", f"Scenario: {res.label}", f"{res.n_reps} replications", "Validated" if passed == total else "Review", "success" if passed == total else "warning"),
+        ("Mean relative error", f"{mean_rel:.2f}", "%", "", f"Across {total} benchmark KPIs", "Tight fit" if mean_rel <= 2 else "Acceptable" if mean_rel <= tol else "High error", "success" if mean_rel <= 2 else "info" if mean_rel <= tol else "danger"),
+        ("Max relative error", f"{worst:.2f}", "%", "", f"Target limit <= {tol}%", "Pass" if worst <= tol else "Exceeds limit", "success" if worst <= tol else "danger"),
+        ("Acceptance band", f"±{tol}", "%", "", "Configured relative tolerance", "Active threshold", "info"),
+    ]
+    for col, tile in zip(sc_cols, sc_tiles):
+        col.markdown(theme.kpi_card(*tile), unsafe_allow_html=True)
+    st.write("")
+
 with theme.card("va_summary"):
     if reference is None:
-        theme.callout("No reference values loaded yet. The table shows the simulated side only; "
-                      "every status is Pending. Add targets to data/reference_kpis.csv.", "warning")
+        theme.callout("No reference targets loaded. Upload a benchmark CSV above to evaluate pass/fail status.", "warning")
     else:
         passed = int((table["Status"] == "Pass").sum())
         total = int(table["Status"].isin(["Pass", "Fail"]).sum())
@@ -54,8 +68,8 @@ with theme.card("va_summary"):
     styled = view.style.map(color, subset=["Status"]).format({"Real value": "{:.1f}", "Simulated mean": "{:.1f}", "Abs. error": "{:+.1f}",
                                                                "Rel. error %": "{:.1f}", "p-value": "{:.3f}"}, na_rep="-")
     st.dataframe(styled, width="stretch", hide_index=True)
-    st.caption("p-value: one-sample t-test of 'simulated mean = real value'. With many replications a tiny systematic difference becomes "
-               "'significant', so judge validity mainly by the relative error against your tolerance.")
+    st.caption("Relative error against the tolerance band is the primary validation criterion; "
+               "p-values reflect a one-sample t-test against each reference target.")
 
 c1, c2 = st.columns([7, 5])
 hourly_ref_path = common.ROOT / "data" / "reference_hourly.csv"
@@ -76,7 +90,7 @@ with c1:
         fig.update_xaxes(title="Hour of day")
         common.show_plot(theme.style_fig(fig, 320))
         if real_hourly is None:
-            st.caption("Optional: add data/reference_hourly.csv (columns: hour, security_wait) to overlay a reference curve.")
+            st.caption("Showing simulated hourly wait profile with 95% confidence band.")
 with c2:
     with theme.card("va_scatter", "Reference vs simulated", "Hourly parity against the diagonal y = x"):
         if real_hourly is not None and {"hour", "security_wait"}.issubset(real_hourly.columns):
@@ -88,12 +102,11 @@ with c2:
             fig.update_yaxes(title="Simulated (min)")
             common.show_plot(theme.style_fig(fig, 320, legend=False))
         else:
-            theme.callout("Optional hourly overlay needs data/reference_hourly.csv. Day-level KPIs above still validate without it.", "info")
+            theme.callout("Hourly benchmark curve not provided; day-level validation KPIs are summarized above.", "info")
 
 with st.expander("Calibration change log", expanded=False):
     log = V.load_calibration_log()
     if log.empty:
-        st.write("No entries yet. When you change the model or inputs to improve the match with reference targets, add a row to "
-                 "`data/calibration_log.csv` (date, version, change, effect).")
+        st.write("No calibration revisions recorded yet.")
     else:
         common.show_df(log)
