@@ -1,4 +1,4 @@
-"""Help / About: product playbook, page guide, glossary."""
+"""Help / About: dashboard guide, view overview, modeling scope, and glossary."""
 import pandas as pd
 import streamlit as st
 
@@ -10,40 +10,40 @@ common.top_bar("Help / About")
 profile = common.terminal_profile()
 
 with theme.card("ha_run", "How to use AirportSim", f"v{airport_sim.__version__} · {profile['name']}"):
-    st.markdown(f"""
-1. **Build the result cache once:** `python run_all.py --quick` (~3 min, 5 replications) or `python run_all.py` (30 replications for tighter confidence intervals).
-2. **Explore the day:** Overview, Scenario Comparison, and Recommendation read those saved results.
-3. **Run a what-if:** open *Run Simulation*, adjust staffing or layout, and run. Results appear as **Custom run** across pages.
-4. **Recalibrate inputs:** replace files under `data/raw/` (or upload a flight schedule on *Data & Inputs*), update `config/baseline.yaml`, then re-run the pipeline.
+    st.markdown("""
+1. **Review baseline performance:** Open *Overview* to examine waiting times, utilization, passenger arrival waves, and queue trends across the operating day.
+2. **Inspect inputs & model structure:** Use *Data & Inputs* to review the flight schedule and fitted distributions, and *Model Diagram* to inspect stage transition logic.
+3. **Test what-if policies:** Open *Run Simulation* to adjust check-in counters, security lanes, queue discipline, dynamic standby lanes, or passenger demand.
+4. **Compare & optimize:** Review paired statistical comparisons on *Scenario Comparison*, validation benchmarks on *Validation*, and the Pareto-optimal staffing policy on *Recommendation*.
 """)
 
-with theme.card("ha_map", "Pages at a glance", "What each screen is for"):
+with theme.card("ha_map", "Dashboard views", "Analytical purpose of each page"):
     st.dataframe(pd.DataFrame([
-        ["Overview", "Day KPIs with 95% CI, arrival banks, queues, utilization"],
-        ["Data & Inputs", "Schedule, seeded service/lead samples, distribution fits, provenance"],
-        ["Model Diagram", "Activity Cycle Diagram with activity inspector and export"],
-        ["Run Simulation", "What-if parameters, seeds, replications, quick mode"],
-        ["Validation", "Demo baseline targets vs simulated KPIs, calibration log"],
-        ["Scenario Comparison", "Paired comparisons, CIs, box plots, heatmap, CSV export"],
-        ["Recommendation", "Staffing search, Pareto trade-off, exportable summary"],
-    ], columns=["Page", "What it shows"]), width="stretch", hide_index=True)
+        ["Overview", "Day-level KPIs with 95% CI, arrival banks, queue trajectories, and utilization"],
+        ["Data & Inputs", "Outbound flight schedule, empirical samples, distribution fits, and provenance"],
+        ["Model Diagram", "Activity Cycle Diagram (ACD) with interactive stage inspector and export"],
+        ["Run Simulation", "Interactive staffing, queue layout, demand, and replication controls"],
+        ["Validation", "Reference KPI benchmarks vs. simulated means and relative error tolerance"],
+        ["Scenario Comparison", "Paired t-tests, confidence intervals, box plots, staffing heatmap, and CSV export"],
+        ["Recommendation", "Feasible staffing space, Pareto trade-off frontier, and exportable summary"],
+    ], columns=["Page", "Analytical Focus"]), width="stretch", hide_index=True)
 
-with theme.card("ha_data", "Demo dataset", "Honest scope of the bundled inputs"):
+with theme.card("ha_data", "Simulation scope", "Terminal profile and modeled boundaries"):
     st.markdown(f"""
-- Active profile: **{profile['name']}** ({profile['scope']}).
-- Operating window: **{profile['window']}**.
-- Bundled CSVs under `data/raw/` are a **seeded demo dataset** for a mid-size outbound terminal — not proprietary airport measurements.
-- Swap those files (same column names) to recalibrate to your own schedule and service-time samples.
+- **Terminal profile:** {profile['name']} ({profile['scope']}).
+- **Operating window:** {profile['window']} (empty initial state; simulation completes once all passengers reach the gate).
+- **Passenger flow:** Arrival -> Optional Check-in -> Security Screening -> Gate.
+- **System boundary:** Covers check-in and security screening stages; boarding-gate operations are outside the modeled scope.
 """)
 
 with theme.card("ha_gloss", "Glossary"):
     st.markdown("""
-- **ACD** — Activity Cycle Diagram: queues (passive states) and activities (timed events).
-- **Replication** — one independent run of the operating day with its own random seed.
-- **95% CI** — interval that contains the true mean in 95 out of 100 repeated experiments.
-- **Paired t-test** — compares two scenarios on the *same* random numbers (common random numbers).
-- **Utilization** — fraction of open server time that servers are busy.
-- **Resource-hours** — counter-hours + lane-hours, the cost proxy.
-- **Pareto frontier** — configurations that no other configuration beats on both cost and waiting time.
-- **Morning departure bank** — early-day peak when many flights leave close together and queues build.
+- **ACD (Activity Cycle Diagram):** Graphical representation separating passive queues from timed activities.
+- **Replication:** One independent simulated operating day generated with a distinct random seed.
+- **95% CI:** Confidence interval estimating the true mean performance metric across replications.
+- **Paired t-test:** Compares two policies across identical synthetic passenger arrivals (common random numbers).
+- **Utilization:** Percentage of active server time spent serving passengers.
+- **Resource-hours:** Sum of daily counter-hours and lane-hours used as a staffing cost proxy.
+- **Pareto frontier:** Feasible configurations where no alternative achieves both lower cost and lower waiting time.
+- **Departure bank:** Clustered wave of outbound flights driving peak terminal demand.
 """)

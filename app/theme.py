@@ -102,8 +102,9 @@ def badge(text: str, color: str) -> str:
         "From paper": ("#CCFBF1", "#00504F"),
         "Assumed": ("#FEF3C7", "#472A00"),
         "Policy": ("#E0E7FF", "#312E81"),
+        "Baseline": ("#E0F2FE", "#0C4A6E"),
         "Seeded demo": ("#E0F2FE", "#0C4A6E"),
-        "Synthetic": ("#FEE2E2", "#93000B"),
+        "Synthetic": ("#E0F2FE", "#0C4A6E"),
     }.get(text, ("#E2E8F0", "#0F172A"))
     return f'<span class="badge" style="background:{tint[0]};color:{tint[1]}">{esc(text)}</span>'
 
