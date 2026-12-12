@@ -43,9 +43,13 @@ with theme.card("va_summary"):
     view["95% CI"] = [f"{a:.1f}-{b:.1f}" for a, b in zip(view["CI low"], view["CI high"])]
     view = view[["KPI", "unit", "Real value", "Simulated mean", "95% CI", "Abs. error", "Rel. error %", "p-value", "Status"]]
 
+    colors = theme.palette()
     def color(v):
-        return {"Pass": "background-color:#DCFCE7;color:#002109", "Fail": "background-color:#FEE2E2;color:#93000B",
-                "Pending": "background-color:#E2E8F0;color:#0F172A"}.get(v, "")
+        return {
+            "Pass": f"background-color:{colors['success_bg']};color:{colors['success_text']}",
+            "Fail": f"background-color:{colors['danger_bg']};color:{colors['danger_text']}",
+            "Pending": f"background-color:{colors['neutral_bg']};color:{colors['neutral_text']}",
+        }.get(v, "")
 
     styled = view.style.map(color, subset=["Status"]).format({"Real value": "{:.1f}", "Simulated mean": "{:.1f}", "Abs. error": "{:+.1f}",
                                                                "Rel. error %": "{:.1f}", "p-value": "{:.3f}"}, na_rep="-")

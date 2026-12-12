@@ -32,9 +32,14 @@ with theme.card("sc_table", "Paired statistical comparison vs. baseline",
     show = table[["Scenario", "Check-in wait (min)", "Security wait (min)", "Total wait (min)", "Counter-hrs", "Lane-hrs", "Paired delta (min)", "p-value", "Significance"]].copy()
     show = show.rename(columns={"Check-in wait (min)": "Check-in (95% CI)", "Security wait (min)": "Security (95% CI)", "Total wait (min)": "Total (95% CI)"})
 
+    colors = theme.palette()
     def color(v):
-        return {"Improved": "background-color:#DCFCE7;color:#002109", "Degraded": "background-color:#FEE2E2;color:#93000B",
-                "Reference": "background-color:#E2E8F0;color:#0F172A", "No sig. change": "background-color:#FEF3C7;color:#472A00"}.get(v, "")
+        return {
+            "Improved": f"background-color:{colors['success_bg']};color:{colors['success_text']}",
+            "Degraded": f"background-color:{colors['danger_bg']};color:{colors['danger_text']}",
+            "Reference": f"background-color:{colors['neutral_bg']};color:{colors['neutral_text']}",
+            "No sig. change": f"background-color:{colors['warning_bg']};color:{colors['warning_text']}",
+        }.get(v, "")
 
     st.dataframe(show.style.map(color, subset=["Significance"]).format({"Paired delta (min)": "{:+.2f}", "p-value": "{:.3f}"}, na_rep="-"),
                  width="stretch", hide_index=True)
@@ -49,7 +54,7 @@ with c1:
         fig.add_bar(x=names, y=table["checkin_mean"], name="Check-in", marker_color=theme.PRIMARY)
         fig.add_bar(x=names, y=table["security_mean"], name="Security", marker_color=theme.TEAL)
         fig.add_trace(go.Scatter(x=names, y=table["total_mean"], mode="markers", marker=dict(size=1, color="black"), showlegend=False,
-                                 error_y=dict(type="data", symmetric=False, array=err_hi, arrayminus=err_lo, color="#0F172A", thickness=1.5, width=6), hoverinfo="skip"))
+                                 error_y=dict(type="data", symmetric=False, array=err_hi, arrayminus=err_lo, color=theme.palette()["text"], thickness=1.5, width=6), hoverinfo="skip"))
         fig.add_hline(y=cfg.total_wait_target_min, line_dash="dash", line_color=theme.RED, annotation_text="Target")
         fig.update_layout(barmode="stack")
         fig.update_yaxes(title="Wait (min)")
@@ -77,6 +82,7 @@ with theme.card("sc_heat", "Staffing sensitivity heatmap: average total wait (mi
             z=band.values, x=[f"{c} lanes" + (" (base)" if c == cfg.security_lanes else "") for c in piv.columns],
             y=[f"{r} counters" + (" (base)" if r == cfg.checkin_counters else "") for r in piv.index],
             text=piv.round(1).astype(str) + " min", texttemplate="%{text}", colorscale=[[0, "#DCFCE7"], [0.5, "#FEF3C7"], [1, "#FEE2E2"]],
+            textfont=dict(color="#0F172A"),
             zmin=0, zmax=2, showscale=False, xgap=3, ygap=3, hovertemplate="%{y}, %{x}: %{text}<extra></extra>"))
         fig.update_yaxes(autorange="reversed")
         common.show_plot(theme.style_fig(fig, 300, legend=False))

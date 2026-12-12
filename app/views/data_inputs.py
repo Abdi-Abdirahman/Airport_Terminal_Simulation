@@ -12,6 +12,7 @@ from airport_sim.distributions import fit_candidates, fit_scaled_beta, lognormal
 from airport_sim.schedule import expected_passengers, load_schedule, departure_minutes
 
 common.top_bar("Data & Inputs")
+histogram_color = "rgba(96,165,250,.55)" if theme.is_dark_mode() else "rgba(30,58,138,.35)"
 cfg = common.base_config()
 RAW = common.ROOT / "data" / "raw"
 tab_sched, tab_arr, tab_svc = st.tabs(["Flight schedule", "Arrival curve", "Service times"])
@@ -69,7 +70,7 @@ with tab_arr:
             with theme.card("di_lead", "Minutes-before-departure arrival histogram", f"Empirical lead time (n = {len(data):,}) vs fitted Beta({fit['a']:.2f}, {fit['b']:.2f})"):
                 x = np.linspace(cfg.lead_low, cfg.lead_high, 200)
                 pdf = sst.beta.pdf((x - cfg.lead_low) / (cfg.lead_high - cfg.lead_low), fit["a"], fit["b"]) / (cfg.lead_high - cfg.lead_low)
-                fig = go.Figure(go.Histogram(x=data, histnorm="probability density", nbinsx=35, name="Observed", marker_color="rgba(30,58,138,.35)"))
+                fig = go.Figure(go.Histogram(x=data, histnorm="probability density", nbinsx=35, name="Observed", marker_color=histogram_color))
                 fig.add_trace(go.Scatter(x=x, y=pdf, name="Fitted density", line=dict(color=theme.AMBER, width=3)))
                 fig.update_xaxes(title="Minutes before departure", autorange="reversed")
                 fig.update_yaxes(title="Density")
@@ -104,7 +105,7 @@ with tab_svc:
                 grid = np.linspace(max(x.min(), 1e-3), np.percentile(x, 99.5), 200)
                 p = best["params"]
                 dist = {"Exponential": sst.expon, "Erlang": sst.erlang, "Weibull": sst.weibull_min, "Lognormal": sst.lognorm, "Gamma": sst.gamma}[best["Distribution"]]
-                fig = go.Figure(go.Histogram(x=x, histnorm="probability density", nbinsx=40, name="Observed", marker_color="rgba(30,58,138,.35)"))
+                fig = go.Figure(go.Histogram(x=x, histnorm="probability density", nbinsx=40, name="Observed", marker_color=histogram_color))
                 fig.add_trace(go.Scatter(x=grid, y=dist(*p).pdf(grid), name=best["Distribution"], line=dict(color=theme.AMBER, width=3)))
                 fig.update_xaxes(title="Service time (min)")
                 common.show_plot(theme.style_fig(fig, 300), key=f"hist_{name}")
@@ -149,8 +150,10 @@ with theme.card("di_assets", "Demo data assets", "Seeded files under data/raw â€
 
 with theme.card("di_prov", "Simulation input parameters & provenance", "Every model input is tagged by data source"):
     rows = load_raw_config()["provenance"]
-    html = "<table style='width:100%;border-collapse:collapse;font-size:13.5px'><tr style='text-align:left;color:#475569'><th>Parameter</th><th>Value / distribution</th><th>Notes</th><th>Source</th></tr>"
+    colors = theme.palette()
+    html = (f"<table style='width:100%;border-collapse:collapse;font-size:13.5px;color:{colors['text']}'>"
+            f"<tr style='text-align:left;color:{colors['muted']}'><th>Parameter</th><th>Value / distribution</th><th>Notes</th><th>Source</th></tr>")
     for r in rows:
-        html += (f"<tr style='border-top:1px solid #E2E8F0'><td style='padding:8px 4px'><b>{theme.esc(r['parameter'])}</b></td><td>{theme.esc(r['value'])}</td>"
-                 f"<td style='color:#475569'>{theme.esc(r['notes'])}</td><td>{theme.badge(r['source'], '')}</td></tr>")
+        html += (f"<tr style='border-top:1px solid {colors['border']}'><td style='padding:8px 4px'><b>{theme.esc(r['parameter'])}</b></td><td>{theme.esc(r['value'])}</td>"
+                 f"<td style='color:{colors['muted']}'>{theme.esc(r['notes'])}</td><td>{theme.badge(r['source'], '')}</td></tr>")
     st.markdown(html + "</table>", unsafe_allow_html=True)

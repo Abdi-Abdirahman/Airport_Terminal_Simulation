@@ -89,7 +89,7 @@ Open **http://localhost:8501** in your browser.
 
 | Page | What you get |
 |---|---|
-| **Overview** | KPIs, wait-by-hour, utilization, arrivals, queues |
+| **Overview** | KPIs, wait-by-hour, utilization, arrivals, queues, downloadable simulation-results CSV |
 | **Data & Inputs** | Schedule, seeded samples, distribution fits, provenance |
 | **Model Diagram** | Activity Cycle Diagram with activity inspector |
 | **Run Simulation** | Interactive what-if staffing / layout runs |
