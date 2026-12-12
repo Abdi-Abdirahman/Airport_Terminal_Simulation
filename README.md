@@ -145,12 +145,14 @@ Details: [`config/baseline.yaml`](config/baseline.yaml) · dataset notes: [`data
 ## Data & license notes
 
 Bundled inputs under `data/raw/` are a **seeded demo dataset** (Harbor T1). See [`data/DATA_NOTES.md`](data/DATA_NOTES.md) and [`data/LICENSES.md`](data/LICENSES.md). Replace those files to recalibrate to your terminal.
-
-**No**       **NAME                                   ID**
+```
+**No**   **NAME                            ID**
 1    MUAZ AMIN                         1406874
-2    ABDIRAZAK ABDILADIF        1401081
-3    LENCHO AHMED                  1406440
-4    ABDI ABDIRAHAMAN          1401040
-5    CHERENET DEGEFE              1406652
-6    Ayub Abdi                            1401442
-7    Ali Ahmed                            1401301
+2    ABDIRAZAK ABDILADIF               1401081
+3    LENCHO AHMED                      1406440
+4    ABDI ABDIRAHAMAN                  1401040
+5    CHERENET DEGEFE                   1406652
+6    Ayub Abdi                         1401442
+7    Ali Ahmed                         1401301
+
+```
