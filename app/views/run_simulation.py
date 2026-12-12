@@ -1,4 +1,5 @@
-"""Run Simulation: what-if parameters, live progress, running means and log console."""
+"""Run Simulation: what-if parameters, presets, capacity preview, and live execution status."""
+import math
 import time
 from dataclasses import replace
 
@@ -8,6 +9,7 @@ import common
 import theme
 from airport_sim.config import min_to_hhmm
 from airport_sim.runner import run_replications
+from airport_sim.schedule import expected_passengers
 
 key = common.top_bar("Run Simulation")
 cfg = common.base_config()
@@ -24,6 +26,27 @@ for k_, v in FORM_DEFAULTS.items():  # (re)store values so they survive page cha
 def reset_form() -> None:
     for k_, v in FORM_DEFAULTS.items():
         st.session_state[k_] = v
+
+
+def apply_preset(**overrides) -> None:
+    reset_form()
+    for k_, v in overrides.items():
+        st.session_state[k_] = v
+
+
+PRESETS = [
+    ("Baseline", {}),
+    ("Dynamic Surge", {"f_dyn": True}),
+    ("Shared Queue", {"f_layout": "shared"}),
+    ("High Capacity", {"f_counters": 120, "f_lanes": 30}),
+    ("Stress +25%", {"f_demand": 125}),
+]
+
+with theme.card("rs_presets", "Quick operational presets", "Apply a standard policy template before fine-tuning parameters below"):
+    pcols = st.columns(len(PRESETS))
+    for col, (pname, ov) in zip(pcols, PRESETS):
+        col.button(pname, on_click=apply_preset, kwargs=ov, width="stretch", key=f"preset_{pname}")
+st.write("")
 
 
 left, right = st.columns([6, 5])
@@ -50,6 +73,20 @@ with left:
         go_run = b2.button("Run simulation", type="primary", icon=":material/play_arrow:", width="stretch", key="run_form")
 
 with right:
+    ci_mean_svc = math.exp(cfg.checkin_mu + 0.5 * cfg.checkin_sigma ** 2)
+    sec_mean_svc = math.exp(cfg.security_mu + 0.5 * cfg.security_sigma ** 2)
+    pax_est = expected_passengers(common.current_schedule(), demand / 100)
+    ci_cap_hr = int(round(counters * 60.0 / ci_mean_svc))
+    sec_cap_hr = int(round(lanes * 60.0 / sec_mean_svc))
+    sec_max_hr = int(round((lanes + (standby if dyn else 0)) * 60.0 / sec_mean_svc))
+    base_res_hrs = int(round((counters + lanes) * cfg.window_hours))
+    with theme.card("rs_preview", "Live capacity preview", "Estimated throughput and daily staffing footprint for current controls"):
+        pc = st.columns(4)
+        pc[0].metric("Expected pax", f"{pax_est:,}")
+        pc[1].metric("Check-in cap.", f"{ci_cap_hr:,}/hr")
+        pc[2].metric("Security cap.", f"{sec_cap_hr:,}/hr" if not dyn else f"{sec_cap_hr:,}–{sec_max_hr:,}/hr")
+        pc[3].metric("Base resource-hrs", f"{base_res_hrs:,} h")
+    st.write("")
     with theme.card("rs_status", "Run status", "Execution progress and live metrics"):
         ph_status = st.empty()
         ph_bar = st.empty()
@@ -105,8 +142,10 @@ if go_run:
     render(n_reps, n_reps, "Finished", time.perf_counter() - t0, kp, log + [f"Done. {n_reps} replications in {res.elapsed_s:.1f}s"])
     theme.callout("Simulation complete. Results are now available as 'Custom run' across all dashboard views.", "success")
     try:
-        st.page_link("views/overview.py", label="Open the Overview", icon=":material/dashboard:")
+        lc1, lc2 = st.columns(2)
+        lc1.page_link("views/overview.py", label="Open Overview", icon=":material/dashboard:")
+        lc2.page_link("views/scenario_comparison.py", label="Compare vs. Baseline", icon=":material/compare_arrows:")
     except Exception:  # page not registered (view run on its own)
-        st.caption("Open the Overview page from the sidebar to see the results.")
+        st.caption("Open Overview or Scenario Comparison from the sidebar to review results.")
 else:
     render(0, n_reps, "Idle", 0.0, [], [])
