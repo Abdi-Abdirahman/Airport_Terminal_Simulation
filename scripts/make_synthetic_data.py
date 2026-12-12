@@ -2,7 +2,7 @@
 
 Existing files are left alone unless --force is passed. Keep the same column names when
 replacing with your own samples:
-  data/raw/baseline_terminal_day.csv       flight_id, departure_time, aircraft_seats, load_factor, route_type
+  data/raw/baseline_terminal_day.csv       flight_ids, departure_time, aircraft_seats, load_factor, route_type
   data/raw/arrival_lead_times.csv          lead_min
   data/raw/service_times_checkin.csv       minutes
   data/raw/service_times_security.csv      minutes
