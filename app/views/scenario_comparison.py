@@ -8,6 +8,7 @@ import common
 import theme
 from airport_sim.experiments import comparison_table
 from airport_sim.config import load_scenarios
+from airport_sim.regression import fit_response_surface
 
 key = common.top_bar("Scenario Comparison")
 cfg = common.base_config()
@@ -125,3 +126,54 @@ with theme.card("sc_heat", "Staffing sensitivity heatmap: average total wait (mi
         fig.update_yaxes(autorange="reversed")
         common.show_plot(theme.style_fig(fig, 300, legend=False))
         st.caption(f"Green: within target (<= {tgt:g} min) · Amber: up to {1.35 * tgt:.1f} min · Red: above threshold ({info.get('grid_reps', '?')} replications per cell).")
+
+if info is not None and "grid" in info:
+    try:
+        surface = fit_response_surface(info["grid"], target="total_wait")
+    except ValueError:
+        surface = None
+    if surface is not None:
+        st.write("")
+        with theme.card("sc_rsm", "Response-surface regression (counters x lanes)",
+                        f"Centered quadratic OLS fit across {surface.n_obs} static staffing grid configurations"):
+            d_c, d_l = surface.marginal_effects(cfg.checkin_counters, cfg.security_lanes)
+            rm = st.columns(4)
+            rm[0].metric("Model fit (R²)", f"{surface.r2:.3f}", f"Adj. R² {surface.adj_r2:.3f}")
+            rm[1].metric("RMSE", f"{surface.rmse:.2f} min")
+            rm[2].metric("Counter slope at baseline", f"{d_c:+.2f} min/counter")
+            rm[3].metric("Lane slope at baseline", f"{d_l:+.2f} min/lane")
+
+            rc1, rc2 = st.columns([6, 5])
+            with rc1:
+                common.show_df(
+                    surface.summary_table,
+                    column_config={
+                        "Estimate": st.column_config.NumberColumn(format="%.4f"),
+                        "Std. Error": st.column_config.NumberColumn(format="%.4f"),
+                        "t-stat": st.column_config.NumberColumn(format="%.2f"),
+                        "p-value": st.column_config.NumberColumn(format="%.4f"),
+                    },
+                )
+            with rc2:
+                preds = surface.predictions
+                lo = float(min(preds["total_wait"].min(), preds["predicted"].min()))
+                hi = float(max(preds["total_wait"].max(), preds["predicted"].max()))
+                pad = 0.05 * max(hi - lo, 1.0)
+                lim = [lo - pad, hi + pad]
+                fig_r = go.Figure(go.Scatter(
+                    x=preds["total_wait"],
+                    y=preds["predicted"],
+                    mode="markers",
+                    text=preds["name"] if "name" in preds.columns else None,
+                    marker=dict(size=9, color=theme.PRIMARY),
+                    hovertemplate="%{text}<br>Simulated: %{x:.1f} min<br>Predicted: %{y:.1f} min<extra></extra>" if "name" in preds.columns else None,
+                    name="Grid points",
+                ))
+                fig_r.add_trace(go.Scatter(
+                    x=lim, y=lim, mode="lines",
+                    line=dict(color=theme.RED, dash="dash"),
+                    name="y = x",
+                ))
+                fig_r.update_xaxes(title="Simulated total wait (min)")
+                fig_r.update_yaxes(title="Predicted total wait (min)")
+                common.show_plot(theme.style_fig(fig_r, 280), key="sc_rsm_parity")
