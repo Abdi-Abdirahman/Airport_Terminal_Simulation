@@ -189,6 +189,8 @@ def sidebar_footer() -> None:
     cfg = base_config()
     profile = terminal_profile()
     with st.sidebar:
+        st.toggle("Dark mode", key="dark_mode", help="Switch the dashboard between light and dark themes.")
+        st.query_params["theme"] = "dark" if st.session_state["dark_mode"] else "light"
         st.markdown(
             f'<div class="side-chip"><small>Terminal</small><b>{theme.esc(profile["short_name"])}</b></div>'
             f'<div class="side-chip"><small>Operating window</small><b>{profile["window"]}</b></div>'

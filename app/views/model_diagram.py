@@ -19,7 +19,7 @@ with left:
         dot = build_acd_dot(cfg, highlight=sel)
         st.graphviz_chart(dot, width="stretch")
         st.markdown(
-            "<div style='font-size:12.5px;color:#475569'>Rectangles = queues / passive states &nbsp;|&nbsp; circles = activities / timed events &nbsp;|&nbsp; "
+            f"<div style='font-size:12.5px;color:{theme.palette()['muted']}'>Rectangles = queues / passive states &nbsp;|&nbsp; circles = activities / timed events &nbsp;|&nbsp; "
             "teal = resource idle pools &nbsp;|&nbsp; solid arrows = passenger flow &nbsp;|&nbsp; dashed = release / alternative path</div>", unsafe_allow_html=True)
         b1, b2, _ = st.columns([2, 2, 5])
         b1.download_button("Export Graphviz (.dot)", dot, file_name="airportsim_acd.dot", mime="text/plain", icon=":material/code:")

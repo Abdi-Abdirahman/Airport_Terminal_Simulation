@@ -9,12 +9,28 @@ import common
 import theme
 from airport_sim import kpis as K
 from airport_sim.config import min_to_hhmm
+from airport_sim.exports import results_summary
 from airport_sim.stats import mean_ci
 
 key = common.top_bar("Overview")
 res = common.require_result(key)
+if res.kpis.empty:
+    theme.callout("No simulation results are available yet. Run the simulation to generate results.", "warning")
+    st.stop()
 common.stale_notice(res)
 cfg, k = res.cfg, res.kpis
+export = results_summary(k, res.label, res.key)
+if export.empty:
+    st.info("No simulation results are available to export. Run the simulation to generate results.")
+else:
+    st.download_button(
+        "Download CSV",
+        export.to_csv(index=False).encode("utf-8-sig"),
+        "airport_simulation_results.csv",
+        "text/csv",
+        icon=":material/download:",
+        key="download_simulation_csv",
+    )
 n_flights = res.flight_dep15.sum(axis=1).mean()
 
 
