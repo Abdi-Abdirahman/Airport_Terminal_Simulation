@@ -1,4 +1,4 @@
-"""Visual design system (from airportsim_design_system.md): colors, CSS, KPI cards, chips, Plotly style."""
+"""Visual design system: colors, CSS, KPI cards, chips, and Plotly styling."""
 from __future__ import annotations
 
 import html
@@ -26,19 +26,33 @@ header[data-testid="stHeader"] { background: transparent; }
 [data-testid="stSidebar"] .side-chip b { font-size:14px; font-variant-numeric: tabular-nums; }
 /* cards (st.container(key="card_...")) */
 [class*="st-key-card_"] { background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:20px 24px;
-  box-shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04); }
+  box-shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+  transition: box-shadow 150ms ease-out, border-color 150ms ease-out; }
+[class*="st-key-card_"]:hover { border-color:#CBD5E1; box-shadow: 0 2px 6px rgba(15,23,42,.08), 0 8px 20px rgba(15,23,42,.05); }
 .card-title { font-size:16px; font-weight:600; color:#0F172A; margin:0 0 2px 0; }
 .card-sub { font-size:13px; color:#475569; margin:0 0 8px 0; }
 h1.ph { font-size:24px; font-weight:700; letter-spacing:-.4px; margin:0; color:#0F172A; padding:0; }
 p.ph-sub { font-size:13px; color:#475569; margin:2px 0 0 0; }
 /* KPI tile */
 .kpi { background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:18px 20px; height:100%;
-  box-shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04); }
+  box-shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out; }
+.kpi:hover { transform: translateY(-2px); border-color:#CBD5E1; box-shadow: 0 4px 10px rgba(15,23,42,.08), 0 10px 24px rgba(15,23,42,.06); }
 .kpi .lbl { font-size:12px; font-weight:500; color:#475569; letter-spacing:.1px; }
 .kpi .val { font-size:30px; font-weight:700; color:#0F172A; letter-spacing:-.5px; font-variant-numeric: tabular-nums; line-height:1.15; margin-top:4px; }
 .kpi .val span.u { font-size:14px; font-weight:500; color:#475569; margin-left:4px; }
 .kpi .ci { font-size:12px; color:#475569; font-variant-numeric: tabular-nums; margin-top:2px; min-height:16px; }
 .kpi .sub { font-size:12px; color:#64748B; margin-top:6px; }
+.kpi .delta { font-size:11.5px; font-weight:600; margin-top:4px; font-variant-numeric: tabular-nums; }
+.kpi .delta-good { color:#16A34A; } .kpi .delta-bad { color:#DC2626; } .kpi .delta-flat { color:#64748B; }
+/* SLA banner */
+.sla-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+  background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:12px 18px; margin-bottom:14px;
+  box-shadow: 0 1px 3px rgba(15,23,42,.05); }
+.sla-strip .sla-left { display:flex; align-items:center; gap:10px; font-size:13.5px; color:#0F172A; font-weight:500; }
+.sla-strip .sla-pills { display:flex; flex-wrap:wrap; gap:8px; }
+.sla-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:9999px; font-size:12px; font-weight:600; font-variant-numeric: tabular-nums; }
+.sla-ok { background:#DCFCE7; color:#002109; } .sla-fail { background:#FEE2E2; color:#93000B; } .sla-warn { background:#FEF3C7; color:#472A00; }
 .chip { display:inline-block; padding:2px 10px; border-radius:9999px; font-size:11px; font-weight:600; letter-spacing:.3px; margin-top:8px; }
 .chip-success { background:#DCFCE7; color:#002109; } .chip-warning { background:#FEF3C7; color:#472A00; }
 .chip-danger { background:#FEE2E2; color:#93000B; } .chip-info { background:#DCE1FF; color:#05297A; }
@@ -109,11 +123,28 @@ def badge(text: str, color: str) -> str:
     return f'<span class="badge" style="background:{tint[0]};color:{tint[1]}">{esc(text)}</span>'
 
 
-def kpi_card(label: str, value: str, unit: str = "", ci: str = "", sub: str = "", chip_text: str = "", kind: str = "neutral") -> str:
+def kpi_card(
+    label: str,
+    value: str,
+    unit: str = "",
+    ci: str = "",
+    sub: str = "",
+    chip_text: str = "",
+    kind: str = "neutral",
+    delta_text: str = "",
+    delta_kind: str = "flat",
+) -> str:
+    delta_html = f'<div class="delta delta-{delta_kind}">{esc(delta_text)}</div>' if delta_text else ""
     return (f'<div class="kpi"><div class="lbl">{esc(label)}</div>'
             f'<div class="val">{esc(value)}<span class="u">{esc(unit)}</span></div>'
-            f'<div class="ci">{esc(ci)}</div><div class="sub">{esc(sub)}</div>'
+            f'<div class="ci">{esc(ci)}</div>{delta_html}<div class="sub">{esc(sub)}</div>'
             f'{chip(chip_text, kind) if chip_text else ""}</div>')
+
+
+def sla_pill(label: str, ok: bool, detail: str) -> str:
+    cls = "sla-ok" if ok else "sla-fail"
+    mark = "✓" if ok else "✕"
+    return f'<span class="sla-pill {cls}">{mark} {esc(label)}: {esc(detail)}</span>'
 
 
 def callout(text: str, kind: str = "info") -> None:

@@ -46,16 +46,46 @@ st.write("")
 
 # -- KPI row -------------------------------------------------------------------------------------------
 ci_w, sec_w = mean_ci(k.checkin_wait_mean), mean_ci(k.security_wait_mean)
+tot_w = mean_ci(k.total_wait_mean)
 mx, ci_u, sec_u = mean_ci(k.max_system_time), mean_ci(k.checkin_util), mean_ci(k.security_util)
 missed_pct = 100 * k.missed.mean() / max(k.pax.mean(), 1)
+
+# Baseline deltas when inspecting an alternative scenario
+base_res = common.get_result("baseline") if key != "baseline" else None
+def _delta_str(cur: float, ref_col: str, unit: str, lower_better: bool = True, digits: int = 1) -> tuple[str, str]:
+    if base_res is None or ref_col not in base_res.kpis.columns:
+        return "", "flat"
+    diff = cur - float(base_res.kpis[ref_col].mean())
+    if abs(diff) < (0.05 if digits == 1 else 0.5):
+        return "No change vs. baseline", "flat"
+    good = diff < 0 if lower_better else diff > 0
+    return f"{diff:+.{digits}f} {unit} vs. baseline", ("good" if good else "bad")
+
+# SLA compliance strip
+ci_ok = ci_w.mean <= cfg.wait_target_min
+sec_ok = sec_w.mean <= cfg.wait_target_min
+tot_ok = tot_w.mean <= cfg.total_wait_target_min
+all_ok = ci_ok and sec_ok and tot_ok
+st.markdown(
+    '<div class="sla-strip">'
+    f'<div class="sla-left">{theme.chip("All SLAs met" if all_ok else "SLA breach detected", "success" if all_ok else "danger")}'
+    f'<span>Service-level compliance for <strong>{theme.esc(res.label)}</strong></span></div>'
+    '<div class="sla-pills">'
+    + theme.sla_pill("Check-in", ci_ok, f"{ci_w.mean:.1f} / {cfg.wait_target_min:g} min")
+    + theme.sla_pill("Security", sec_ok, f"{sec_w.mean:.1f} / {cfg.wait_target_min:g} min")
+    + theme.sla_pill("Total wait", tot_ok, f"{tot_w.mean:.1f} / {cfg.total_wait_target_min:g} min")
+    + '</div></div>',
+    unsafe_allow_html=True,
+)
+
 cols = st.columns(5)
 tiles = [
-    ("Avg check-in wait", f"{ci_w.mean:.1f}", "min", f"95% CI: {ci_w.low:.1f}-{ci_w.high:.1f}", f"Target <= {cfg.wait_target_min:g} min", *K.wait_status(ci_w.mean, cfg.wait_target_min)),
-    ("Avg security wait", f"{sec_w.mean:.1f}", "min", f"95% CI: {sec_w.low:.1f}-{sec_w.high:.1f}", f"P95: {k.security_wait_p95.mean():.1f} min", *K.wait_status(sec_w.mean, cfg.wait_target_min)),
+    ("Avg check-in wait", f"{ci_w.mean:.1f}", "min", f"95% CI: {ci_w.low:.1f}-{ci_w.high:.1f}", f"Target <= {cfg.wait_target_min:g} min", *K.wait_status(ci_w.mean, cfg.wait_target_min), *_delta_str(ci_w.mean, "checkin_wait_mean", "min")),
+    ("Avg security wait", f"{sec_w.mean:.1f}", "min", f"95% CI: {sec_w.low:.1f}-{sec_w.high:.1f}", f"P95: {k.security_wait_p95.mean():.1f} min", *K.wait_status(sec_w.mean, cfg.wait_target_min), *_delta_str(sec_w.mean, "security_wait_mean", "min")),
     ("Max system time", f"{mx.mean:.0f}", "min", f"95% CI: {mx.low:.0f}-{mx.high:.0f}", f"P95: {k.p95_system_time.mean():.0f} min",
-     f"{missed_pct:.1f}% miss boarding", "danger" if missed_pct > 5 else "warning" if missed_pct > 1 else "success"),
-    ("Security utilization", f"{sec_u.mean:.0f}", "%", f"95% CI: {sec_u.low:.0f}-{sec_u.high:.0f}", f"Counters: {ci_u.mean:.0f}%", *K.util_status(sec_u.mean)),
-    ("Check-in utilization", f"{ci_u.mean:.0f}", "%", f"95% CI: {ci_u.low:.0f}-{ci_u.high:.0f}", f"{k.checkin_queue_avg.mean():.0f} pax avg queue", *K.util_status(ci_u.mean)),
+     f"{missed_pct:.1f}% miss boarding", "danger" if missed_pct > 5 else "warning" if missed_pct > 1 else "success", *_delta_str(mx.mean, "max_system_time", "min", digits=0)),
+    ("Security utilization", f"{sec_u.mean:.0f}", "%", f"95% CI: {sec_u.low:.0f}-{sec_u.high:.0f}", f"Counters: {ci_u.mean:.0f}%", *K.util_status(sec_u.mean), *_delta_str(sec_u.mean, "security_util", "%", digits=0)),
+    ("Check-in utilization", f"{ci_u.mean:.0f}", "%", f"95% CI: {ci_u.low:.0f}-{ci_u.high:.0f}", f"{k.checkin_queue_avg.mean():.0f} pax avg queue", *K.util_status(ci_u.mean), *_delta_str(ci_u.mean, "checkin_util", "%", digits=0)),
 ]
 for col, t in zip(cols, tiles):
     col.markdown(theme.kpi_card(*t), unsafe_allow_html=True)
