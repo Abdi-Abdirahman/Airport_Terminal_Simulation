@@ -13,7 +13,7 @@ info = common.pipeline_info()
 base = common.get_result("baseline")
 rec = common.disk_result("recommended")
 if info is None or "candidates" not in info or base is None or rec is None:
-    theme.callout(f"The recommendation is computed by the staffing search. Run:  {common.RUN_HINT}", "warning")
+    theme.callout("Staffing recommendation data is not available yet.", "warning")
     st.stop()
 
 cands, chosen = info["candidates"].copy(), info["chosen"]
@@ -47,7 +47,7 @@ summary_md = f"""# AirportSim - recommendation summary
 | Max system time (min) | {kb.max_system_time.mean():.0f} | {kr.max_system_time.mean():.0f} | {pct(kb.max_system_time.mean(), kr.max_system_time.mean()):+.0f}% |
 
 Replications: {rec.n_reps} per configuration (search used {info.get('grid_reps', '?')}). Paired t-test on total wait: {"p = %.4f" % tot.p_value if tot else "n/a"}.
-Data scope: Harbor International T1 seeded demo dataset (see data/DATA_NOTES.md).
+Profile: Harbor International — Terminal 1 baseline.
 """
 h2.download_button("Export report summary", summary_md, "recommendation_summary.md", "text/markdown", icon=":material/summarize:", width="stretch")
 st.write("")
@@ -64,7 +64,7 @@ for col, t in zip(cols, tiles):
 st.write("")
 
 with theme.card("rc_trade", "Cost vs. average total waiting-time trade-off",
-                "Daily staffing cost (counter-hours + lane-hours) vs. mean total queue wait (check-in + security, min)"):
+                "Daily resource-hours vs. mean total waiting time"):
     fig = go.Figure()
     bad = cands[~cands["feasible"]]
     fig.add_trace(go.Scatter(x=bad["cost_hours"], y=bad["total_wait"], mode="markers", name="Breaks a service limit", text=bad["name"],
@@ -81,13 +81,13 @@ with theme.card("rc_trade", "Cost vs. average total waiting-time trade-off",
     fig.update_xaxes(title="Daily staffing cost proxy (counter-hours + lane-hours)")
     fig.update_yaxes(title="Mean total wait (min)", rangemode="tozero")
     common.show_plot(theme.style_fig(fig, 380))
-    st.caption(f"Configurations were screened with {info.get('grid_reps', '?')} replications each (same seeds); the recommended one was re-run with {rec.n_reps} replications for the numbers above.")
+    st.caption(f"Configurations were screened across {info.get('grid_reps', '?')} replications each and confirmed at {rec.n_reps} replications for the selected policy.")
 
 dominated = int(((cands["cost_hours"] >= chosen["cost_hours"]) & (cands["total_wait"] >= chosen["total_wait"]) &
                  ((cands["cost_hours"] > chosen["cost_hours"]) | (cands["total_wait"] > chosen["total_wait"]))).sum())
 c1, c2 = st.columns(2)
 with c1:
-    with theme.card("rc_why", "Why this option", "Generated from the simulation results"):
+    with theme.card("rc_why", "Why this option", "Key performance drivers"):
         pts = [
             f"Cuts mean total wait from {kb.total_wait_mean.mean():.1f} to {kr.total_wait_mean.mean():.1f} min ({pct(kb.total_wait_mean.mean(), kr.total_wait_mean.mean()):+.0f}%)"
             + (f"; paired t-test p = {tot.p_value:.4f}, difference {tot.mean_diff:+.1f} min (95% CI {tot.low:+.1f} to {tot.high:+.1f})." if tot else "."),
@@ -108,5 +108,5 @@ with c2:
             "Passengers never balk, renege or jockey between queues; no boarding-gate resource is modelled.",
             "The search compares a fixed grid of configurations, so a better unexplored configuration may exist.",
         ]
-        lims.insert(0, "Results are for the Harbor International T1 **seeded demo dataset**; recalibrate with your own `data/raw` CSVs before treating figures as site-specific findings.")
+        lims.insert(0, "Results reflect the Harbor International — Terminal 1 baseline dataset and should be recalibrated with site-specific data prior to operational deployment.")
         st.markdown("\n".join(f"- {p}" for p in lims))

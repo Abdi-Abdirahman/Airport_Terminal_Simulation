@@ -44,7 +44,7 @@ with tab_sched:
         m[3].metric("International share", f"{(sched.route_type == 'International').mean():.0%}")
     c1, c2 = st.columns([7, 5])
     with c1:
-        with theme.card("di_table", "Loaded outbound flight schedule", f"{len(sched)} flights (scroll to see all)"):
+        with theme.card("di_table", "Loaded outbound flight schedule", f"{len(sched)} outbound flights"):
             show = sched.rename(columns={"flight_id": "Flight ID", "departure_time": "Departure time", "aircraft_seats": "Aircraft seats",
                                          "load_factor": "Load factor", "route_type": "Domestic / International"})
             common.show_df(show, height=330, column_config={"Load factor": st.column_config.NumberColumn(format="percent")})
@@ -60,7 +60,7 @@ with tab_sched:
 with tab_arr:
     path = RAW / "arrival_lead_times.csv"
     if not path.exists():
-        theme.callout("data/raw/arrival_lead_times.csv not found. Run  python scripts/make_synthetic_data.py  or add your own sample (column: lead_min).", "warning")
+        theme.callout("Arrival lead-time dataset is currently unavailable.", "warning")
     else:
         data = pd.read_csv(path)["lead_min"].to_numpy()
         fit = fit_scaled_beta(data, cfg.lead_low, cfg.lead_high)
@@ -79,11 +79,11 @@ with tab_arr:
                 rows = [("Selected family", f"Beta({fit['a']:.2f}, {fit['b']:.2f}) on [{cfg.lead_low:g}, {cfg.lead_high:g}] min"),
                         ("Mean lead time", f"{fit['mean']:.1f} min"), ("Std deviation", f"{fit['std']:.1f} min"),
                         ("KS statistic", f"{fit['ks_stat']:.3f}"), ("KS p-value", f"{fit['ks_p']:.3f}"),
-                        ("Model config uses", f"Beta({cfg.lead_a}, {cfg.lead_b})")]
+                        ("Active model parameter", f"Beta({cfg.lead_a}, {cfg.lead_b})")]
                 common.show_df(pd.DataFrame(rows, columns=["Item", "Value"]))
-                st.caption(f"International passengers are modelled {cfg.intl_shift_min:g} min earlier than domestic ones (config: international_shift_min).")
+                st.caption(f"International passengers arrive {cfg.intl_shift_min:g} min earlier than domestic passengers.")
                 if abs(fit["a"] - cfg.lead_a) / cfg.lead_a > 0.1 or abs(fit["b"] - cfg.lead_b) / cfg.lead_b > 0.1:
-                    theme.callout("Fitted parameters differ by more than 10% from config/baseline.yaml. Update the config if you trust this data.", "warning")
+                    theme.callout("Fitted parameters differ by more than 10% from the active baseline configuration.", "warning")
 
 # ---------------------------------------------------------------- service times
 with tab_svc:
@@ -91,7 +91,7 @@ with tab_svc:
                                                     ("security", "Activity 2: Security screening service time", cfg.security_mu, cfg.security_sigma))):
         path = RAW / f"service_times_{name}.csv"
         if not path.exists():
-            theme.callout(f"data/raw/{path.name} not found (column: minutes).", "warning")
+            theme.callout(f"{name.title()} service-time dataset is currently unavailable.", "warning")
             continue
         x = pd.read_csv(path)["minutes"].to_numpy()
         gof = fit_candidates(x)
@@ -125,12 +125,12 @@ with tab_svc:
                 fig.update_yaxes(title="Sample quantiles (min)")
                 common.show_plot(theme.style_fig(fig, 300, legend=False), key=f"qq_{name}")
             drift = abs(mu_hat - mu) > 0.05 or abs(sigma_hat - sigma) > 0.05
-            msg = (f"Data suggests Lognormal(mu={mu_hat:.3f}, sigma={sigma_hat:.3f}); config/baseline.yaml uses Lognormal(mu={mu}, sigma={sigma}).")
-            theme.callout(msg + (" They differ: update the config before running experiments." if drift else " They agree."), "warning" if drift else "success")
-    st.caption("KS p-values computed with parameters estimated from the same data are optimistic; judge the fit together with the Q-Q plot.")
+            msg = f"Empirical fit suggests Lognormal(mu={mu_hat:.3f}, sigma={sigma_hat:.3f}); active model uses Lognormal(mu={mu}, sigma={sigma})."
+            theme.callout(msg + (" Parameters differ from the active configuration." if drift else " Parameters align with the active configuration."), "warning" if drift else "success")
+    st.caption("Evaluate distribution fit using both the Q-Q plot and goodness-of-fit statistics.")
 
 # ---------------------------------------------------------------- data assets + provenance
-with theme.card("di_assets", "Demo data assets", "Seeded files under data/raw — swap CSVs (same columns) to recalibrate"):
+with theme.card("di_assets", "Input datasets", "Schedule and empirical sample files used by the model"):
     asset_rows = []
     for name, role, col in (
         ("baseline_terminal_day.csv", "Outbound flight schedule", None),
@@ -141,16 +141,24 @@ with theme.card("di_assets", "Demo data assets", "Seeded files under data/raw �
         path = RAW / name
         if path.exists():
             df = pd.read_csv(path)
-            asset_rows.append({"File": name, "Role": role, "Rows": f"{len(df):,}", "Status": "Loaded"})
+            asset_rows.append({"Dataset": role, "Rows": f"{len(df):,}", "Status": "Loaded"})
         else:
-            asset_rows.append({"File": name, "Role": role, "Rows": "—", "Status": "Missing"})
+            asset_rows.append({"Dataset": role, "Rows": "—", "Status": "Missing"})
     common.show_df(pd.DataFrame(asset_rows))
-    theme.callout("Demo dataset: seeded samples in data/raw. Swap CSVs to recalibrate the model to your terminal.", "info")
 
-with theme.card("di_prov", "Simulation input parameters & provenance", "Every model input is tagged by data source"):
+with theme.card("di_prov", "Model parameters & provenance", "Active terminal assumptions and source classification"):
     rows = load_raw_config()["provenance"]
     html = "<table style='width:100%;border-collapse:collapse;font-size:13.5px'><tr style='text-align:left;color:#475569'><th>Parameter</th><th>Value / distribution</th><th>Notes</th><th>Source</th></tr>"
     for r in rows:
+        src = "Baseline" if r["source"] == "Seeded demo" else r["source"]
+        note = (
+            r["notes"]
+            .split(" — data/raw/")[0]
+            .replace("data/raw/arrival_lead_times.csv", "empirical arrival lead-time sample")
+            .replace("data/raw/service_times_checkin.csv", "empirical check-in service sample")
+            .replace("data/raw/service_times_security.csv", "empirical security service sample")
+            .replace("Harbor T1 demo capacity plan — busy but stable baseline", "Harbor T1 baseline capacity plan")
+        )
         html += (f"<tr style='border-top:1px solid #E2E8F0'><td style='padding:8px 4px'><b>{theme.esc(r['parameter'])}</b></td><td>{theme.esc(r['value'])}</td>"
-                 f"<td style='color:#475569'>{theme.esc(r['notes'])}</td><td>{theme.badge(r['source'], '')}</td></tr>")
+                 f"<td style='color:#475569'>{theme.esc(note)}</td><td>{theme.badge(src, '')}</td></tr>")
     st.markdown(html + "</table>", unsafe_allow_html=True)

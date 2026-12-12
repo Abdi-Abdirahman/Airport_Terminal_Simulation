@@ -28,20 +28,20 @@ def reset_form() -> None:
 
 left, right = st.columns([6, 5])
 with left:
-    with theme.card("rs_form", "What-if scenario parameters", "Configure staffing, queue discipline, demand and Monte Carlo replications"):
+    with theme.card("rs_form", "What-if scenario parameters", "Adjust staffing, queue discipline, demand level, and replications"):
         c1, c2 = st.columns(2)
         counters = c1.slider("Check-in counters", 20, 220, key="f_counters")
         lanes = c2.slider("Security screening lanes", 6, 60, key="f_lanes")
         layout = st.radio("Queue layout", ["multiple", "shared"], key="f_layout", horizontal=True,
                           format_func=lambda v: "Multiple queues (one per server)" if v == "multiple" else "Single shared queue")
-        dyn = st.toggle("Dynamic lane opening - automatically open a standby security lane during surges", key="f_dyn")
+        dyn = st.toggle("Dynamic standby lanes — open extra security lanes during queue surges", key="f_dyn")
         d1, d2, d3 = st.columns(3)
         open_above = d1.number_input("Open when queue exceeds (N)", 1, 2000, key="f_open", disabled=not dyn)
         close_below = d2.number_input("Close when below (M)", 0, 1000, key="f_close", disabled=not dyn)
         standby = d3.number_input("Standby lanes available", 1, 20, key="f_standby", disabled=not dyn)
         demand = st.select_slider("Passenger demand multiplier", options=list(range(80, 135, 5)), key="f_demand", format_func=lambda v: f"{v}%")
         r1, r2 = st.columns(2)
-        quick = st.toggle("Quick demo mode - run 5 fast replications for live walkthroughs", key="f_quick")
+        quick = st.toggle("Quick mode — run 5 replications", key="f_quick")
         st.session_state["quick_mode"] = quick
         reps = r1.number_input("Replications", 1, 100, key="f_reps", disabled=quick)
         seed = r2.number_input("Random seed", 0, 10_000_000, key="f_seed")
@@ -50,12 +50,12 @@ with left:
         go_run = b2.button("Run simulation", type="primary", icon=":material/play_arrow:", width="stretch", key="run_form")
 
 with right:
-    with theme.card("rs_status", "Run status", "Monte Carlo progress and live results"):
+    with theme.card("rs_status", "Run status", "Execution progress and live metrics"):
         ph_status = st.empty()
         ph_bar = st.empty()
         ph_metrics = st.empty()
         ph_means = st.empty()
-        st.markdown("**Simulation log console**")
+        st.markdown("**Activity log**")
         ph_log = st.empty()
 
 n_reps = cfg.quick_replications if quick else int(reps)
@@ -74,7 +74,7 @@ def render(i: int, n: int, state: str, elapsed: float, kp: list, log: list[str])
     se = sum(x["security_wait_mean"] for x in kp) / len(kp) if kp else float("nan")
     mm[0].metric("Check-in wait (running mean)", "-" if not kp else f"{ci:.1f} min")
     mm[1].metric("Security wait (running mean)", "-" if not kp else f"{se:.1f} min")
-    ph_log.code("\n".join(log[-9:]) if log else "Ready. Adjust the parameters and press 'Run simulation'.", language="text")
+    ph_log.code("\n".join(log[-9:]) if log else "Ready. Configure parameters and click 'Run simulation'.", language="text")
 
 
 if go_run:
@@ -103,7 +103,7 @@ if go_run:
     common.store_live(res)
     st.session_state["pending_select"] = "custom"
     render(n_reps, n_reps, "Finished", time.perf_counter() - t0, kp, log + [f"Done. {n_reps} replications in {res.elapsed_s:.1f}s"])
-    theme.callout("Run complete. The Overview, Validation and Scenario Comparison pages now show this 'Custom run'.", "success")
+    theme.callout("Simulation complete. Results are now available as 'Custom run' across all dashboard views.", "success")
     try:
         st.page_link("views/overview.py", label="Open the Overview", icon=":material/dashboard:")
     except Exception:  # page not registered (view run on its own)

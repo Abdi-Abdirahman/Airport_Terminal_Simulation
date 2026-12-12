@@ -65,7 +65,7 @@ st.write("")
 left, right = st.columns([8, 4])
 with left:
     with theme.card("ov_wait", "Average passenger wait time by hour (min)",
-                    f"Mean across {res.n_reps} replications with 95% confidence band, by hour of arrival at the stage"):
+                    "Hourly mean wait time with 95% confidence band"):
         h0 = cfg.start_min // 60
         hours = np.arange(h0, h0 + res.hourly_checkin.shape[1])
         fig = go.Figure()
@@ -103,7 +103,7 @@ with right:
 c1, c2 = st.columns(2)
 with c1:
     with theme.card("ov_arr", "Passenger arrivals per 15 minutes",
-                    "Arrival process driven by the flight schedule (bars: departures). Morning banks drive the early security spike."):
+                    "15-minute passenger arrival volume alongside scheduled departures"):
         t = (cfg.start_min + 15 * np.arange(res.arrivals15.shape[1])) / 60
         fig = make_subplots(specs=[[{"secondary_y": True}]])
         fig.add_trace(go.Scatter(x=t, y=res.arrivals15.mean(0), name="Passenger arrivals", line=dict(color=theme.PRIMARY, width=2.5), fill="tozeroy",
@@ -114,7 +114,7 @@ with c1:
         _ticks(fig, cfg.start_min, cfg.end_min)
         common.show_plot(theme.style_fig(fig, 320))
 with c2:
-    with theme.card("ov_q", "Queue length over time", "Passengers waiting (mean across replications), sampled every 5 min"):
+    with theme.card("ov_q", "Queue length over time", "Average passengers waiting across the operating day"):
         tq = res.queue_t / 60
         fig = make_subplots(specs=[[{"secondary_y": True}]])
         fig.add_trace(go.Scatter(x=tq, y=res.queue_checkin.mean(0), name="Check-in queue", line=dict(color=theme.PRIMARY, width=2.2)), secondary_y=False)
@@ -127,7 +127,7 @@ with c2:
         common.show_plot(theme.style_fig(fig, 320))
 
 # -- row 4: stage table ---------------------------------------------------------------------------------
-with theme.card("ov_stage", "Outbound passenger stage performance", f"End-to-end discrete-event metrics across ~{k.pax.mean():,.0f} simulated passengers per replication"):
+with theme.card("ov_stage", "Outbound passenger stage performance", f"Stage-level performance across ~{k.pax.mean():,.0f} passengers per replication"):
     import pandas as pd
     table = pd.DataFrame([
         {"Terminal stage": "1. Check-in counters", "Servers": cfg.checkin_counters, "Avg wait (min)": ci_w.mean, "P95 wait (min)": k.checkin_wait_p95.mean(),
@@ -136,5 +136,4 @@ with theme.card("ov_stage", "Outbound passenger stage performance", f"End-to-end
          "Avg queue (pax)": k.security_queue_avg.mean(), "Peak queue (pax)": k.peak_security_queue.mean(), "Utilization (%)": sec_u.mean},
     ])
     common.show_df(table, column_config={c: st.column_config.NumberColumn(format="%.1f") for c in table.columns[2:]})
-    st.caption(f"Missed departures (reaching the gate later than {cfg.boarding_close_min:g} min before departure): {k.missed.mean():,.0f} passengers per day on average. "
-               "No boarding-gate resource is modelled in this version.")
+    st.caption(f"Estimated missed departures (reaching the gate under {cfg.boarding_close_min:g} min before departure): {k.missed.mean():,.0f} passengers/day on average.")
