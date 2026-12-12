@@ -5,7 +5,7 @@
 <h1 align="center">AirportSim</h1>
 
 <p align="center">
-  <strong>Outbound airport terminal simulation &amp; operations analytics</strong><br/>
+  <strong>Outbound airport terminal simulation & operations analytics</strong><br/>
   Discrete-event model (SimPy) · Activity Cycle Diagram · Streamlit dashboard
 </p>
 
@@ -76,27 +76,27 @@ streamlit run app/streamlit_app.py
 
 Open **http://localhost:8501** in your browser.
 
-| Command | Purpose |
-|---|---|
-| `python run_all.py --quick` | Fast draft (5 replications) |
-| `python run_all.py` | Full run (30 replications) |
-| `python run_all.py --workers 4` | Parallel full run |
-| `streamlit run app/streamlit_app.py` | Launch dashboard |
-| `pytest` | Verification & unit tests |
-| `make setup` / `make quick` / `make app` | Makefile shortcuts |
+| Command                                        | Purpose                     |
+| ---------------------------------------------- | --------------------------- |
+| `python run_all.py --quick`                  | Fast draft (5 replications) |
+| `python run_all.py`                          | Full run (30 replications)  |
+| `python run_all.py --workers 4`              | Parallel full run           |
+| `streamlit run app/streamlit_app.py`         | Launch dashboard            |
+| `pytest`                                     | Verification & unit tests   |
+| `make setup` / `make quick` / `make app` | Makefile shortcuts          |
 
 ## Dashboard pages
 
-| Page | What you get |
-|---|---|
-| **Overview** | KPIs, wait-by-hour, utilization, arrivals, queues |
-| **Data & Inputs** | Schedule, seeded samples, distribution fits, provenance |
-| **Model Diagram** | Activity Cycle Diagram with activity inspector |
-| **Run Simulation** | Interactive what-if staffing / layout runs |
-| **Validation** | Reference targets vs simulated means |
-| **Scenario Comparison** | Paired tests, CIs, heatmaps, CSV export |
-| **Recommendation** | Pareto staffing policy + exportable summary |
-| **Help / About** | Product playbook and glossary |
+| Page                          | What you get                                            |
+| ----------------------------- | ------------------------------------------------------- |
+| **Overview**            | KPIs, wait-by-hour, utilization, arrivals, queues       |
+| **Data & Inputs**       | Schedule, seeded samples, distribution fits, provenance |
+| **Model Diagram**       | Activity Cycle Diagram with activity inspector          |
+| **Run Simulation**      | Interactive what-if staffing / layout runs              |
+| **Validation**          | Reference targets vs simulated means                    |
+| **Scenario Comparison** | Paired tests, CIs, heatmaps, CSV export                 |
+| **Recommendation**      | Pareto staffing policy + exportable summary             |
+| **Help / About**        | Product playbook and glossary                           |
 
 ## Project structure
 
@@ -145,3 +145,12 @@ Details: [`config/baseline.yaml`](config/baseline.yaml) · dataset notes: [`data
 ## Data & license notes
 
 Bundled inputs under `data/raw/` are a **seeded demo dataset** (Harbor T1). See [`data/DATA_NOTES.md`](data/DATA_NOTES.md) and [`data/LICENSES.md`](data/LICENSES.md). Replace those files to recalibrate to your terminal.
+
+**No**       **NAME                                   ID**
+1    MUAZ AMIN                         1406874
+2    ABDIRAZAK ABDILADIF        1401081
+3    LENCHO AHMED                  1406440
+4    ABDI ABDIRAHAMAN          1401040
+5    CHERENET DEGEFE              1406652
+6    Ayub Abdi                            1401442
+7    Ali Ahmed                            1401301
