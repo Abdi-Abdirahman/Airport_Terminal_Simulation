@@ -7,9 +7,9 @@ def test_theme_css_uses_complete_light_and_dark_palettes():
     light = build_css()
     dark = build_css(dark=True)
 
-    assert "color-scheme:light" in light
+    assert "color-scheme: light;" in light
     assert "--app-bg: #F8FAFC" in light
-    assert "color-scheme:dark" in dark
+    assert "color-scheme: dark;" in dark
     assert "--app-bg: #0B1120" in dark
     assert "{{" not in light + dark
 
