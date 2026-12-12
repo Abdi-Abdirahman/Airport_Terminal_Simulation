@@ -8,6 +8,7 @@ import common
 import theme
 from airport_sim.experiments import comparison_table
 from airport_sim.config import load_scenarios
+from airport_sim.regression import fit_response_surface
 
 key = common.top_bar("Scenario Comparison")
 cfg = common.base_config()
@@ -32,9 +33,14 @@ with theme.card("sc_table", "Paired statistical comparison vs. baseline",
     show = table[["Scenario", "Check-in wait (min)", "Security wait (min)", "Total wait (min)", "Counter-hrs", "Lane-hrs", "Paired delta (min)", "p-value", "Significance"]].copy()
     show = show.rename(columns={"Check-in wait (min)": "Check-in (95% CI)", "Security wait (min)": "Security (95% CI)", "Total wait (min)": "Total (95% CI)"})
 
+    colors = theme.palette()
     def color(v):
-        return {"Improved": "background-color:#DCFCE7;color:#002109", "Degraded": "background-color:#FEE2E2;color:#93000B",
-                "Reference": "background-color:#E2E8F0;color:#0F172A", "No sig. change": "background-color:#FEF3C7;color:#472A00"}.get(v, "")
+        return {
+            "Improved": f"background-color:{colors['success_bg']};color:{colors['success_text']}",
+            "Degraded": f"background-color:{colors['danger_bg']};color:{colors['danger_text']}",
+            "Reference": f"background-color:{colors['neutral_bg']};color:{colors['neutral_text']}",
+            "No sig. change": f"background-color:{colors['warning_bg']};color:{colors['warning_text']}",
+        }.get(v, "")
 
     st.dataframe(show.style.map(color, subset=["Significance"]).format({"Paired delta (min)": "{:+.2f}", "p-value": "{:.3f}"}, na_rep="-"),
                  width="stretch", hide_index=True)
@@ -73,7 +79,7 @@ with c1:
         fig.add_bar(x=names, y=table["checkin_mean"], name="Check-in", marker_color=theme.PRIMARY)
         fig.add_bar(x=names, y=table["security_mean"], name="Security", marker_color=theme.TEAL)
         fig.add_trace(go.Scatter(x=names, y=table["total_mean"], mode="markers", marker=dict(size=1, color="black"), showlegend=False,
-                                 error_y=dict(type="data", symmetric=False, array=err_hi, arrayminus=err_lo, color="#0F172A", thickness=1.5, width=6), hoverinfo="skip"))
+                                 error_y=dict(type="data", symmetric=False, array=err_hi, arrayminus=err_lo, color=theme.palette()["text"], thickness=1.5, width=6), hoverinfo="skip"))
         fig.add_hline(y=cfg.total_wait_target_min, line_dash="dash", line_color=theme.RED, annotation_text="Target")
         fig.update_layout(barmode="stack")
         fig.update_yaxes(title="Wait (min)")
@@ -115,7 +121,59 @@ with theme.card("sc_heat", "Staffing sensitivity heatmap: average total wait (mi
             z=band.values, x=[f"{c} lanes" + (" (base)" if c == cfg.security_lanes else "") for c in piv.columns],
             y=[f"{r} counters" + (" (base)" if r == cfg.checkin_counters else "") for r in piv.index],
             text=piv.round(1).astype(str) + " min", texttemplate="%{text}", colorscale=[[0, "#DCFCE7"], [0.5, "#FEF3C7"], [1, "#FEE2E2"]],
+            textfont=dict(color="#0F172A"),
             zmin=0, zmax=2, showscale=False, xgap=3, ygap=3, hovertemplate="%{y}, %{x}: %{text}<extra></extra>"))
         fig.update_yaxes(autorange="reversed")
         common.show_plot(theme.style_fig(fig, 300, legend=False))
         st.caption(f"Green: within target (<= {tgt:g} min) · Amber: up to {1.35 * tgt:.1f} min · Red: above threshold ({info.get('grid_reps', '?')} replications per cell).")
+
+if info is not None and "grid" in info:
+    try:
+        surface = fit_response_surface(info["grid"], target="total_wait")
+    except ValueError:
+        surface = None
+    if surface is not None:
+        st.write("")
+        with theme.card("sc_rsm", "Response-surface regression (counters x lanes)",
+                        f"Centered quadratic OLS fit across {surface.n_obs} static staffing grid configurations"):
+            d_c, d_l = surface.marginal_effects(cfg.checkin_counters, cfg.security_lanes)
+            rm = st.columns(4)
+            rm[0].metric("Model fit (R²)", f"{surface.r2:.3f}", f"Adj. R² {surface.adj_r2:.3f}")
+            rm[1].metric("RMSE", f"{surface.rmse:.2f} min")
+            rm[2].metric("Counter slope at baseline", f"{d_c:+.2f} min/counter")
+            rm[3].metric("Lane slope at baseline", f"{d_l:+.2f} min/lane")
+
+            rc1, rc2 = st.columns([6, 5])
+            with rc1:
+                common.show_df(
+                    surface.summary_table,
+                    column_config={
+                        "Estimate": st.column_config.NumberColumn(format="%.4f"),
+                        "Std. Error": st.column_config.NumberColumn(format="%.4f"),
+                        "t-stat": st.column_config.NumberColumn(format="%.2f"),
+                        "p-value": st.column_config.NumberColumn(format="%.4f"),
+                    },
+                )
+            with rc2:
+                preds = surface.predictions
+                lo = float(min(preds["total_wait"].min(), preds["predicted"].min()))
+                hi = float(max(preds["total_wait"].max(), preds["predicted"].max()))
+                pad = 0.05 * max(hi - lo, 1.0)
+                lim = [lo - pad, hi + pad]
+                fig_r = go.Figure(go.Scatter(
+                    x=preds["total_wait"],
+                    y=preds["predicted"],
+                    mode="markers",
+                    text=preds["name"] if "name" in preds.columns else None,
+                    marker=dict(size=9, color=theme.PRIMARY),
+                    hovertemplate="%{text}<br>Simulated: %{x:.1f} min<br>Predicted: %{y:.1f} min<extra></extra>" if "name" in preds.columns else None,
+                    name="Grid points",
+                ))
+                fig_r.add_trace(go.Scatter(
+                    x=lim, y=lim, mode="lines",
+                    line=dict(color=theme.RED, dash="dash"),
+                    name="y = x",
+                ))
+                fig_r.update_xaxes(title="Simulated total wait (min)")
+                fig_r.update_yaxes(title="Predicted total wait (min)")
+                common.show_plot(theme.style_fig(fig_r, 280), key="sc_rsm_parity")

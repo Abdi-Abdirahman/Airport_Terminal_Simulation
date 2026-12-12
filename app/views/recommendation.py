@@ -69,17 +69,18 @@ st.write("")
 with theme.card("rc_trade", "Cost vs. average total waiting-time trade-off",
                 "Daily resource-hours vs. mean total waiting time"):
     fig = go.Figure()
+    colors = theme.palette()
     bad = cands[~cands["feasible"]]
     fig.add_trace(go.Scatter(x=bad["cost_hours"], y=bad["total_wait"], mode="markers", name="Breaks a service limit", text=bad["name"],
-                             marker=dict(size=9, color="#CBD5E1", symbol="x"), hovertemplate="%{text}<br>%{x:.0f} hrs, %{y:.1f} min<extra></extra>"))
+                             marker=dict(size=9, color=colors["subtle"], symbol="x"), hovertemplate="%{text}<br>%{x:.0f} hrs, %{y:.1f} min<extra></extra>"))
     others = cands[cands["feasible"] & ~cands["pareto"]]
     fig.add_trace(go.Scatter(x=others["cost_hours"], y=others["total_wait"], mode="markers", name="Feasible, dominated", text=others["name"],
-                             marker=dict(size=9, color="#94A3B8"), hovertemplate="%{text}<br>%{x:.0f} hrs, %{y:.1f} min<extra></extra>"))
+                             marker=dict(size=9, color=colors["subtle"]), hovertemplate="%{text}<br>%{x:.0f} hrs, %{y:.1f} min<extra></extra>"))
     front = cands[cands["pareto"]].sort_values("cost_hours")
     fig.add_trace(go.Scatter(x=front["cost_hours"], y=front["total_wait"], mode="lines+markers", name="Pareto frontier (feasible)", text=front["name"],
                              line=dict(color=theme.PRIMARY, width=2), marker=dict(size=9, color=theme.PRIMARY), hovertemplate="%{text}<br>%{x:.0f} hrs, %{y:.1f} min<extra></extra>"))
     fig.add_trace(go.Scatter(x=[chosen["cost_hours"]], y=[chosen["total_wait"]], mode="markers+text", name=f"Recommended ({chosen['name']})",
-                             marker=dict(symbol="star", size=20, color=theme.AMBER, line=dict(color="#0F172A", width=1)), text=["Recommended"], textposition="top right"))
+                             marker=dict(symbol="star", size=20, color=theme.AMBER, line=dict(color=colors["text"], width=1)), text=["Recommended"], textposition="top right"))
     fig.add_hline(y=cfg.total_wait_target_min, line_dash="dash", line_color=theme.RED, annotation_text=f"Target <= {cfg.total_wait_target_min:g} min")
     fig.update_xaxes(title="Daily staffing cost proxy (counter-hours + lane-hours)")
     fig.update_yaxes(title="Mean total wait (min)", rangemode="tozero")
