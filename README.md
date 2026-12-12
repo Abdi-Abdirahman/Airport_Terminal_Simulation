@@ -1,3 +1,5 @@
+# AirportSim
+
 <p align="center">
   <img src="app/assets/logo-readme.svg" alt="AirportSim" width="280"/>
 </p>
@@ -5,8 +7,8 @@
 <h1 align="center">AirportSim</h1>
 
 <p align="center">
-  <strong>Outbound airport terminal simulation &amp; operations analytics</strong><br/>
-  Discrete-event model (SimPy) · Activity Cycle Diagram · Streamlit dashboard
+  <strong>Outbound Airport Terminal Simulation & Operations Analytics</strong><br/>
+  Discrete-Event Model (SimPy) · Activity Cycle Diagram · Streamlit Dashboard
 </p>
 
 <p align="center">
@@ -24,28 +26,30 @@
 
 The bundled demo profile is **Harbor International — Terminal 1**, driven by a seeded dataset under [`data/raw/`](data/raw/). Replace those CSVs to recalibrate to your own schedule and service-time samples.
 
+### Simulation Workflow
+
 ```text
-Flight schedule + config
-        ↓
-Passenger generation (common random numbers)
-        ↓
-SimPy day model  →  N replications
-        ↓
-Scenarios · staffing grid · Pareto recommendation
-        ↓
-Streamlit dashboard + tables/figures
+Flight Schedule + Configuration
+             ↓
+Passenger Generation (Common Random Numbers)
+             ↓
+SimPy Day Model → N Replications
+             ↓
+Scenarios · Staffing Grid · Pareto Recommendation
+             ↓
+Streamlit Dashboard + Tables/Figures
 ```
 
 ## Features
 
-- **Discrete-event engine** — check-in and security as server pools with shared or multiple queues
-- **Dynamic standby lanes** — open/close security capacity from queue thresholds (with mobilization lag)
-- **Scenario experiments** — extra counters, shared queue, stress demand (+25%), dynamic lanes
-- **Staffing recommendation** — cost vs wait trade-off with a Pareto frontier
-- **Input modeling** — distribution fitting (KS / chi-square / AIC) for lead times and service times
-- **Validation** — compare simulated KPIs to reference / demo-baseline targets
-- **Ops dashboard** — eight Streamlit pages for overview, data, what-ifs, comparison, and recommendations
-- **Reproducible pipeline** — fixed seeds, cache fingerprints, one-command batch run
+- **Discrete-event engine** — Check-in and security as server pools with shared or multiple queues.
+- **Dynamic standby lanes** — Open/close security capacity from queue thresholds (with mobilization lag).
+- **Scenario experiments** — Extra counters, shared queue, stress demand (+25%), dynamic lanes.
+- **Staffing recommendation** — Cost vs wait trade-off with a Pareto frontier.
+- **Input modeling** — Distribution fitting (KS / chi-square / AIC) for lead times and service times.
+- **Validation** — Compare simulated KPIs to reference / demo-baseline targets.
+- **Ops dashboard** — Eight Streamlit pages for overview, data, what-ifs, comparison, and recommendations.
+- **Reproducible pipeline** — Fixed seeds, cache fingerprints, one-command batch run.
 
 ## Screenshots
 
@@ -53,12 +57,13 @@ Streamlit dashboard + tables/figures
   <img src="results/figures/03_wait_by_hour.png" alt="Wait by hour" width="48%"/>
   <img src="results/figures/02_queues.png" alt="Queue lengths" width="48%"/>
 </p>
+
 <p align="center">
   <img src="results/figures/04_scenarios.png" alt="Scenario comparison" width="48%"/>
   <img src="results/figures/06_tradeoff.png" alt="Cost–wait trade-off" width="48%"/>
 </p>
 
-## Quick start
+## Quick Start
 
 **Requirements:** Python **3.10+**
 
@@ -67,15 +72,26 @@ git clone https://github.com/Abdi-Abdirahman/Airport_Terminal_Simulation.git
 cd Airport_Terminal_Simulation
 
 python3 -m venv .venv
-source .venv/bin/activate          # Windows (CMD): .venv\Scripts\activate
-                                   # Windows (PowerShell): .\.venv\Scripts\Activate.ps1
 
-pip install -r requirements.txt    # Installs editable package + dev tools (see requirements.lock.txt for pinned versions)
-python run_all.py --quick          # ~3 min — builds cache, tables, figures
+# Linux / macOS
+source .venv/bin/activate
+
+# Windows CMD
+.venv\Scripts\activate
+
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+
+python run_all.py --quick
+
 streamlit run app/streamlit_app.py
 ```
 
 Open **http://localhost:8501** in your browser.
+
+### Available Commands
 
 | Command | Purpose |
 |---|---|
@@ -86,9 +102,9 @@ Open **http://localhost:8501** in your browser.
 | `pytest` | Verification & unit tests |
 | `make setup` / `make quick` / `make app` | Makefile shortcuts |
 
-## Dashboard pages
+## Dashboard Pages
 
-| Page | What you get |
+| Page | What You Get |
 |---|---|
 | **Overview** | KPIs, wait-by-hour, utilization, arrivals, queues, downloadable simulation-results CSV |
 | **Data & Inputs** | Schedule, seeded samples, distribution fits, provenance |
@@ -110,7 +126,7 @@ pytest -v
 - Core verification, input/stats, config/demand, KPI/ACD, regression, export, and theme tests run directly on a fresh clone.
 - Dashboard smoke tests in `tests/test_app_pages.py` are skipped automatically until `results/cache/scenario_baseline.pkl` exists (generated by `python run_all.py --quick`).
 
-## Project structure
+## Project Structure
 
 ```text
 Airport_Terminal_Simulation/
@@ -122,23 +138,23 @@ Airport_Terminal_Simulation/
 │   ├── raw/                 # Seeded demo schedule & service/lead samples
 │   ├── reference_kpis.csv   # Validation targets
 │   └── DATA_NOTES.md        # Dataset roles & how to replace
-├── src/airport_sim/         # Simulation package
-│   ├── acd.py               # Activity Cycle Diagram DOT builder
-│   ├── config.py            # Typed YAML config & scenario loader
-│   ├── demand.py            # Flights → passengers (CRN)
-│   ├── distributions.py     # Input distribution fitting & GoF tests
-│   ├── experiments.py       # Scenarios & staffing search
-│   ├── exports.py           # Tidy CSV summary export
-│   ├── kpis.py              # KPI metadata & SLA/utilization status rules
-│   ├── model.py             # SimPy Stage + simulate()
-│   ├── pipeline.py          # End-to-end experiment pipeline
-│   ├── recommend.py         # Feasible / Pareto selection
-│   ├── regression.py        # Quadratic response-surface meta-model
-│   ├── report_figures.py    # Static Matplotlib report charts
-│   ├── runner.py            # Replications & cache
-│   ├── schedule.py          # Flight schedule generator & validator
-│   ├── stats.py             # CIs, paired t-tests
-│   └── validation.py        # Benchmark comparison
+├── src/airport_sim/          # Simulation package
+│   ├── acd.py                # Activity Cycle Diagram DOT builder
+│   ├── config.py             # Typed YAML config & scenario loader
+│   ├── demand.py              # Flights → passengers (CRN)
+│   ├── distributions.py       # Input distribution fitting & GoF tests
+│   ├── experiments.py         # Scenarios & staffing search
+│   ├── exports.py              # Tidy CSV summary export
+│   ├── kpis.py                 # KPI metadata & SLA/utilization status rules
+│   ├── model.py                 # SimPy Stage + simulate()
+│   ├── pipeline.py              # End-to-end experiment pipeline
+│   ├── recommend.py             # Feasible / Pareto selection
+│   ├── regression.py            # Quadratic response-surface meta-model
+│   ├── report_figures.py        # Static Matplotlib report charts
+│   ├── runner.py                # Replications & cache
+│   ├── schedule.py              # Flight schedule generator & validator
+│   ├── stats.py                 # CIs, paired t-tests
+│   └── validation.py            # Benchmark comparison
 ├── results/                 # Generated tables, figures, cache
 ├── tests/                   # Verification + unit + dashboard smoke tests
 ├── run_all.py               # End-to-end batch pipeline
@@ -146,26 +162,36 @@ Airport_Terminal_Simulation/
 └── requirements.lock.txt    # Pinned package versions
 ```
 
-## Modelling notes
+## Modelling Notes
 
-- **Horizon:** one operating day, 04:00–24:00 (empty start — no warm-up deletion)
-- **Passenger flow:** arrive → (optional check-in) → security → gate
-- **Common random numbers:** replication *i* uses seed `base + i` in every scenario
-- **Queue layouts:** `multiple` (join shortest) or `shared` (one FIFO for all servers)
-- **Cost proxy:** counter-hours + lane-hours (equal weight)
-- **SLA defaults:** 10 min per stage, 12 min total wait
+- **Horizon:** One operating day, 04:00–24:00 (empty start — no warm-up deletion).
+- **Passenger flow:** Arrive → (optional check-in) → security → gate.
+- **Common random numbers:** Replication *i* uses seed `base + i` in every scenario.
+- **Queue layouts:** `multiple` (join shortest) or `shared` (one FIFO for all servers).
+- **Cost proxy:** Counter-hours + lane-hours (equal weight).
+- **SLA defaults:** 10 min per stage, 12 min total wait.
 
-Details: [`config/baseline.yaml`](config/baseline.yaml) · dataset notes: [`data/DATA_NOTES.md`](data/DATA_NOTES.md)
+Details: [`config/baseline.yaml`](config/baseline.yaml) · Dataset notes: [`data/DATA_NOTES.md`](data/DATA_NOTES.md)
 
-## Tech stack
+## Tech Stack
 
 - **Python 3.10+** — NumPy, Pandas, SciPy, Statsmodels
-- **SimPy** — discrete-event engine
-- **Streamlit + Plotly** — interactive dashboard
-- **PyYAML / Matplotlib** — config and static report figures
+- **SimPy** — Discrete-event engine
+- **Streamlit + Plotly** — Interactive dashboard
+- **PyYAML / Matplotlib** — Config and static report figures
 
-## Data & license notes
+## Data & License Notes
 
 Bundled inputs under `data/raw/` are a **seeded demo dataset** (Harbor T1). See [`data/DATA_NOTES.md`](data/DATA_NOTES.md) and [`data/LICENSES.md`](data/LICENSES.md). Replace those files to recalibrate to your terminal.
 
+## Project Team
 
+| No. | Name | ID |
+|---|---|---|
+| 1 | Muaz Amin | 1406874 |
+| 2 | Abdirazak Abdiladif | 1401081 |
+| 3 | Lencho Ahmed | 1406440 |
+| 4 | Abdi Abdirahaman | 1401040 |
+| 5 | Cherenet Degefe | 1406652 |
+| 6 | Ayub Abdi | 1401442 |
+| 7 | Ali Ahmed | 1401301 |
