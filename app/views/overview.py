@@ -91,23 +91,61 @@ for col, t in zip(cols, tiles):
     col.markdown(theme.kpi_card(*t), unsafe_allow_html=True)
 st.write("")
 
-# -- row 2: wait by hour + utilization ------------------------------------------------------------------
+# -- row 2: operating window filter + wait by hour + utilization ----------------------------------------
+WINDOWS = {
+    "Full day (04:00-24:00)": (cfg.start_min // 60, cfg.end_min // 60),
+    "Morning bank (04:00-10:00)": (max(cfg.start_min // 60, 4), min(cfg.end_min // 60, 10)),
+    "Midday (10:00-16:00)": (max(cfg.start_min // 60, 10), min(cfg.end_min // 60, 16)),
+    "Evening bank (16:00-22:00)": (max(cfg.start_min // 60, 16), min(cfg.end_min // 60, 22)),
+}
+wf_left, wf_right = st.columns([6, 6], vertical_alignment="center")
+with wf_left:
+    win_choice = st.segmented_control(
+        "Time-window focus",
+        list(WINDOWS),
+        default="Full day (04:00-24:00)",
+        key="ov_window_focus",
+    ) or "Full day (04:00-24:00)"
+w_h0, w_h1 = WINDOWS[win_choice]
+w_m0, w_m1 = w_h0 * 60, w_h1 * 60
+
+# Compute peak metrics for the active window
+arr_t_min = cfg.start_min + 15 * np.arange(res.arrivals15.shape[1])
+arr_mask = (arr_t_min >= w_m0) & (arr_t_min < w_m1)
+q_mask = (res.queue_t >= w_m0) & (res.queue_t <= w_m1)
+h0_base = cfg.start_min // 60
+hours_all = np.arange(h0_base, h0_base + res.hourly_checkin.shape[1])
+h_mask = (hours_all >= w_h0) & (hours_all < w_h1)
+sec_h_mean, _ = _band(res.hourly_security)
+peak_arr15 = float(res.arrivals15.mean(0)[arr_mask].max()) if arr_mask.any() else 0.0
+peak_q_sec = float(res.queue_security.mean(0)[q_mask].max()) if q_mask.any() else 0.0
+peak_h_wait = float(np.nanmax(sec_h_mean[h_mask])) if h_mask.any() and not np.all(np.isnan(sec_h_mean[h_mask])) else 0.0
+with wf_right:
+    st.markdown(
+        f'<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">'
+        f'{theme.chip(f"Peak arrivals: {peak_arr15:,.0f} pax / 15m", "info")}'
+        f'{theme.chip(f"Peak security queue: {peak_q_sec:,.0f} pax", "warning" if peak_q_sec > 150 else "neutral")}'
+        f'{theme.chip(f"Max hourly security wait: {peak_h_wait:.1f} min", "danger" if peak_h_wait > cfg.wait_target_min else "success")}'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+
 left, right = st.columns([8, 4])
 with left:
     with theme.card("ov_wait", "Average passenger wait time by hour (min)",
-                    "Hourly mean wait time with 95% confidence band"):
-        h0 = cfg.start_min // 60
-        hours = np.arange(h0, h0 + res.hourly_checkin.shape[1])
+                    f"Hourly mean wait time with 95% confidence band · {win_choice}"):
+        hours = hours_all[h_mask]
         fig = go.Figure()
         for arr, name, color in ((res.hourly_checkin, "Check-in", theme.PRIMARY), (res.hourly_security, "Security", theme.TEAL)):
-            m, hw = _band(arr)
+            m_all, hw_all = _band(arr)
+            m, hw = m_all[h_mask], hw_all[h_mask]
             fig.add_trace(go.Scatter(x=np.r_[hours, hours[::-1]], y=np.r_[m + hw, (m - hw)[::-1]], fill="toself",
                                      fillcolor={"Check-in": "rgba(30,58,138,.12)", "Security": "rgba(14,165,164,.14)"}[name],
                                      line=dict(width=0), hoverinfo="skip", showlegend=False))
             fig.add_trace(go.Scatter(x=hours, y=m, name=f"{name} (min)", mode="lines+markers", line=dict(color=color, width=2.5)))
         fig.add_hline(y=cfg.wait_target_min, line_dash="dash", line_color=theme.RED, annotation_text=f"{cfg.wait_target_min:g} min SLA", annotation_position="top left")
         fig.update_yaxes(title="Wait (min)", rangemode="tozero")
-        _ticks(fig, cfg.start_min, cfg.end_min)
+        _ticks(fig, w_m0, w_m1, step_h=1 if (w_h1 - w_h0) <= 8 else 2)
         common.show_plot(theme.style_fig(fig, 340))
 with right:
     with theme.card("ov_util", "Resource utilization (%)", "Average server busy time over the operating day"):
@@ -133,27 +171,27 @@ with right:
 c1, c2 = st.columns(2)
 with c1:
     with theme.card("ov_arr", "Passenger arrivals per 15 minutes",
-                    "15-minute passenger arrival volume alongside scheduled departures"):
-        t = (cfg.start_min + 15 * np.arange(res.arrivals15.shape[1])) / 60
+                    f"15-minute passenger arrival volume alongside scheduled departures · {win_choice}"):
+        t = arr_t_min[arr_mask] / 60
         fig = make_subplots(specs=[[{"secondary_y": True}]])
-        fig.add_trace(go.Scatter(x=t, y=res.arrivals15.mean(0), name="Passenger arrivals", line=dict(color=theme.PRIMARY, width=2.5), fill="tozeroy",
+        fig.add_trace(go.Scatter(x=t, y=res.arrivals15.mean(0)[arr_mask], name="Passenger arrivals", line=dict(color=theme.PRIMARY, width=2.5), fill="tozeroy",
                                  fillcolor="rgba(30,58,138,.08)"), secondary_y=False)
-        fig.add_trace(go.Bar(x=t, y=res.flight_dep15.mean(0), name="Flight departures", marker_color="rgba(245,158,11,.55)", width=0.2), secondary_y=True)
+        fig.add_trace(go.Bar(x=t, y=res.flight_dep15.mean(0)[arr_mask], name="Flight departures", marker_color="rgba(245,158,11,.55)", width=0.2), secondary_y=True)
         fig.update_yaxes(title="Passengers / 15 min", secondary_y=False, rangemode="tozero")
         fig.update_yaxes(title="Flights / 15 min", secondary_y=True, rangemode="tozero", showgrid=False)
-        _ticks(fig, cfg.start_min, cfg.end_min)
+        _ticks(fig, w_m0, w_m1, step_h=1 if (w_h1 - w_h0) <= 8 else 2)
         common.show_plot(theme.style_fig(fig, 320))
 with c2:
-    with theme.card("ov_q", "Queue length over time", "Average passengers waiting across the operating day"):
-        tq = res.queue_t / 60
+    with theme.card("ov_q", "Queue length over time", f"Average passengers waiting · {win_choice}"):
+        tq = res.queue_t[q_mask] / 60
         fig = make_subplots(specs=[[{"secondary_y": True}]])
-        fig.add_trace(go.Scatter(x=tq, y=res.queue_checkin.mean(0), name="Check-in queue", line=dict(color=theme.PRIMARY, width=2.2)), secondary_y=False)
-        fig.add_trace(go.Scatter(x=tq, y=res.queue_security.mean(0), name="Security queue", line=dict(color=theme.TEAL, width=2.2)), secondary_y=False)
+        fig.add_trace(go.Scatter(x=tq, y=res.queue_checkin.mean(0)[q_mask], name="Check-in queue", line=dict(color=theme.PRIMARY, width=2.2)), secondary_y=False)
+        fig.add_trace(go.Scatter(x=tq, y=res.queue_security.mean(0)[q_mask], name="Security queue", line=dict(color=theme.TEAL, width=2.2)), secondary_y=False)
         if cfg.dynamic.enabled:
-            fig.add_trace(go.Scatter(x=tq, y=res.open_lanes.mean(0), name="Open security lanes", line=dict(color=theme.AMBER, width=1.6, shape="hv", dash="dot")), secondary_y=True)
+            fig.add_trace(go.Scatter(x=tq, y=res.open_lanes.mean(0)[q_mask], name="Open security lanes", line=dict(color=theme.AMBER, width=1.6, shape="hv", dash="dot")), secondary_y=True)
             fig.update_yaxes(title="Open lanes", secondary_y=True, showgrid=False, range=[cfg.security_lanes - 1, cfg.security_lanes + cfg.standby_lanes + 1])
         fig.update_yaxes(title="Passengers waiting", secondary_y=False, rangemode="tozero")
-        _ticks(fig, cfg.start_min, cfg.end_min)
+        _ticks(fig, w_m0, w_m1, step_h=1 if (w_h1 - w_h0) <= 8 else 2)
         common.show_plot(theme.style_fig(fig, 320))
 
 # -- row 4: stage table ---------------------------------------------------------------------------------
