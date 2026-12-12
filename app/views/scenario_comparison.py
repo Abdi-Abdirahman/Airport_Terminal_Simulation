@@ -39,6 +39,30 @@ with theme.card("sc_table", "Paired statistical comparison vs. baseline",
     st.dataframe(show.style.map(color, subset=["Significance"]).format({"Paired delta (min)": "{:+.2f}", "p-value": "{:.3f}"}, na_rep="-"),
                  width="stretch", hide_index=True)
     st.download_button("Download results (CSV)", show.to_csv(index=False), "scenario_comparison.csv", "text/csv", icon=":material/download:")
+st.write("")
+
+# Diverging delta bar chart vs. baseline
+delta_rows = table[table["key"] != "baseline"].copy()
+if not delta_rows.empty and delta_rows["Paired delta (min)"].notna().any():
+    with theme.card("sc_delta", "Net wait-time impact vs. baseline (min)", "Negative values indicate faster passenger throughput; colored by statistical significance"):
+        d_plot = delta_rows.dropna(subset=["Paired delta (min)"]).sort_values("Paired delta (min)")
+        bar_colors = [
+            theme.GREEN if sig == "Improved" else theme.RED if sig == "Degraded" else "#94A3B8"
+            for sig in d_plot["Significance"]
+        ]
+        fig_d = go.Figure(go.Bar(
+            y=d_plot["Scenario"],
+            x=d_plot["Paired delta (min)"],
+            orientation="h",
+            marker_color=bar_colors,
+            text=[f"{v:+.2f} min ({s})" for v, s in zip(d_plot["Paired delta (min)"], d_plot["Significance"])],
+            textposition="outside",
+        ))
+        fig_d.add_vline(x=0, line_color="#64748B", line_width=1.2)
+        fig_d.update_xaxes(title="Change in total wait vs. baseline (min)")
+        fig_d.update_yaxes(autorange="reversed")
+        common.show_plot(theme.style_fig(fig_d, max(220, 52 * len(d_plot)), legend=False))
+st.write("")
 
 c1, c2 = st.columns(2)
 names = [r.label for r in subset.values()]
@@ -55,13 +79,27 @@ with c1:
         fig.update_yaxes(title="Wait (min)")
         common.show_plot(theme.style_fig(fig, 340))
 with c2:
-    with theme.card("sc_box", "Waiting-time distribution per scenario (min)", "Distribution of total wait time across replications"):
+    with theme.card("sc_box", "Replication distribution per scenario", "Spread across independent replications (P5, Q1, median, Q3, P95)"):
+        metric_map = {
+            "Total wait (min)": ("total_wait_mean", "Total wait per replication (min)"),
+            "Security wait (min)": ("security_wait_mean", "Security wait per replication (min)"),
+            "Check-in wait (min)": ("checkin_wait_mean", "Check-in wait per replication (min)"),
+            "Missed departures (pax)": ("missed", "Missed departures per replication (pax)"),
+        }
+        chosen_metric = st.segmented_control(
+            "Distribution metric",
+            list(metric_map),
+            default="Total wait (min)",
+            key="sc_box_metric",
+            label_visibility="collapsed",
+        ) or "Total wait (min)"
+        col_key, y_label = metric_map[chosen_metric]
         fig = go.Figure()
         for r in subset.values():
-            fig.add_trace(go.Box(y=r.kpis["total_wait_mean"], name=r.label, boxpoints="all", jitter=.4, pointpos=0, marker=dict(size=4, opacity=.5),
+            fig.add_trace(go.Box(y=r.kpis[col_key], name=r.label, boxpoints="all", jitter=.4, pointpos=0, marker=dict(size=4, opacity=.5),
                                  marker_color=theme.PRIMARY, showlegend=False))
-        fig.update_yaxes(title="Total wait per replication (min)")
-        common.show_plot(theme.style_fig(fig, 340, legend=False))
+        fig.update_yaxes(title=y_label)
+        common.show_plot(theme.style_fig(fig, 310, legend=False))
 
 info = common.pipeline_info()
 with theme.card("sc_heat", "Staffing sensitivity heatmap: average total wait (min)",

@@ -25,6 +25,22 @@ tol = st.slider("Tolerance (relative error, %)", 1, 30, 10, key="val_tol",
                 help="Set the acceptance band before reviewing Pass/Fail status.")
 table = V.compare(res.kpis, reference, tol)
 
+if reference is not None:
+    passed = int((table["Status"] == "Pass").sum())
+    total = int(table["Status"].isin(["Pass", "Fail"]).sum())
+    mean_rel = float(table["Rel. error %"].mean())
+    worst = float(table["Rel. error %"].max())
+    sc_cols = st.columns(4)
+    sc_tiles = [
+        ("KPIs within tolerance", f"{passed}/{total}", "", f"Scenario: {res.label}", f"{res.n_reps} replications", "Validated" if passed == total else "Review", "success" if passed == total else "warning"),
+        ("Mean relative error", f"{mean_rel:.2f}", "%", "", f"Across {total} benchmark KPIs", "Tight fit" if mean_rel <= 2 else "Acceptable" if mean_rel <= tol else "High error", "success" if mean_rel <= 2 else "info" if mean_rel <= tol else "danger"),
+        ("Max relative error", f"{worst:.2f}", "%", "", f"Target limit <= {tol}%", "Pass" if worst <= tol else "Exceeds limit", "success" if worst <= tol else "danger"),
+        ("Acceptance band", f"±{tol}", "%", "", "Configured relative tolerance", "Active threshold", "info"),
+    ]
+    for col, tile in zip(sc_cols, sc_tiles):
+        col.markdown(theme.kpi_card(*tile), unsafe_allow_html=True)
+    st.write("")
+
 with theme.card("va_summary"):
     if reference is None:
         theme.callout("No reference targets loaded. Upload a benchmark CSV above to evaluate pass/fail status.", "warning")
